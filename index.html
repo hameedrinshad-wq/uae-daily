@@ -63,7 +63,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
   <div class="wrap">
     <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#e8b23a"/><path d="M5 21h20M8 21v-6h3v6M13 21V8l2-3 2 3v13M19 21v-8h3v8" stroke="#073f45" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>UAE <b>Daily</b></a>
     <div class="links">
-      <a href="#rates">Currency</a><a href="#gold">Gold</a><a href="#prayer">Prayer times</a><a href="#fuel">Petrol</a><a href="#weather">Weather</a><a href="#holidays">Holidays</a><a href="#services">Services</a><a href="#reminder">Reminder</a><a href="#ml" lang="ml">മലയാളം</a>
+      <a href="#rates">Currency</a><a href="#gold">Gold</a><a href="#prayer">Prayer times</a><a href="#ramadan">Ramadan</a><a href="#fuel">Petrol</a><a href="#weather">Weather</a><a href="#holidays">Holidays</a><a href="#services">Services</a><a href="#reminder">Reminder</a><a href="#ml" lang="ml">മലയാളം</a>
     </div>
     <label class="city" for="city"><span>City</span><select id="city" aria-label="City for prayer times and weather"></select></label>
   </div>
@@ -100,6 +100,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
   <div class="scene" aria-hidden="true"><img id="bgDay" src="/.netlify/images?url=/img/hero-day.jpg&w=1600&q=72" alt=""><img id="bgNight" src="/.netlify/images?url=/img/hero-night.jpg&w=1600&q=72" alt=""></div>
   <div class="wrap">
     <div class="glass">
+      <label class="langsel" for="lang"><span aria-hidden="true">🌐</span><select id="lang" aria-label="Language"><option value="en">English</option></select></label>
       <span class="live"><i></i><span id="liveCity">Live in Dubai</span></span><span class="fresh" id="fresh" title="Live figures on this page refresh by themselves every 30 minutes"><i></i><b>Updated just now</b></span>
       <div class="clock" id="clock">--:--<small></small></div>
       <p class="date" id="today"></p>
@@ -211,6 +212,11 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
       <div class="fxout"><span id="toFlag"></span><div><strong id="fxOut"></strong><span id="fxLine"></span></div></div>
     </div>
     <div class="fxcards" id="fxCards"></div>
+    <div class="ralert" id="ralert">
+      <div class="ra-t"><b>🔔 Rate alert</b><span>Get told when the rate reaches your target</span></div>
+      <div class="ra-f"><label for="raVal">1 AED ≥</label><select id="raCur" aria-label="Currency for the alert"></select><input id="raVal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="25.50" aria-label="Target rate"><button class="btn" id="raSet" type="button">Set alert</button><button class="btn ghost" id="raDel" type="button" hidden>Remove</button></div>
+      <p class="ra-s" id="raStatus">Works on this phone or computer whenever UAE Daily is open or installed as an app. Nothing is sent to us.</p>
+    </div>
     <p class="note" style="margin-top:14px;color:#bfe3df">Mid-market reference rates. Exchange houses add a margin and fees, so you will receive a little less. <span id="fxCredit"></span></p>
   </div>
 </section>
@@ -255,6 +261,14 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 .down{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--teal) 14%,transparent);color:light-dark(var(--teal),#8fd3cf)}
 .needle{transition:transform 1.2s cubic-bezier(.2,.9,.3,1.2);transform-origin:100px 104px}
 </style>
+<section class="band" id="ramadan">
+  <div class="wrap">
+    <h2 id="ramTitle">Ramadan 2027 timings</h2>
+    <p class="sub">Suhoor ends at Fajr and Iftar is at Maghrib, calculated for your city with the UAE method. Ramadan is expected to start on Monday 8 February 2027; the first day depends on the moon sighting, so confirm with the official Awqaf timetable.</p>
+    <div class="ramwrap"><table class="ramt"><thead><tr><th>Day</th><th>Date</th><th>Suhoor ends</th><th>Iftar</th></tr></thead><tbody id="ramT"></tbody></table></div>
+  </div>
+</section>
+
 <section class="band" id="fuel">
   <div class="wrap">
     <h2 id="fuelTitle"></h2>
@@ -717,6 +731,28 @@ s-spark svg{width:100%;height:100%;display:block}
 .hol .ic{position:absolute;right:14px;top:14px;font-size:26px}
 .hol small{display:block;color:var(--mut);font-size:12px;margin-top:6px}
 @media(max-width:520px){.fresh{margin:6px 0 0}}
+/* Rate alert, Ramadan */
+.ralert{margin-top:18px;padding:16px 18px;border-radius:20px;border:1px solid rgba(212,175,106,.45);background:linear-gradient(135deg,rgba(212,175,106,.12),rgba(255,255,255,.02));color:var(--ink)}
+.ra-t b{font-size:16px;margin-right:10px}.ra-t span{color:var(--mut);font-size:14px}
+.ra-f{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.ra-f label{display:inline;margin:0;font-weight:700}
+.ra-f select,.ra-f input{min-height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);padding:0 12px;font:inherit}
+.ra-f select{width:auto!important;flex:0 0 auto}
+.ra-f input{width:110px!important;flex:0 0 auto}
+.ra-f .btn{min-height:42px;padding:8px 18px}
+.ra-s{margin:10px 0 0;color:var(--mut);font-size:13px}
+.ra-s.on{color:#9be8c2}.ra-s.hit{color:#ffe3a3;font-weight:700}
+.ratoast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:9500;padding:12px 18px;border-radius:16px;background:#0b2a1e;border:1px solid rgba(130,225,175,.6);color:#d9fbe9;font-weight:700;box-shadow:0 18px 40px -12px rgba(0,0,0,.7);max-width:calc(100% - 24px)}
+.evt.ram{border-color:rgba(214,208,255,.6);background:linear-gradient(90deg,rgba(130,118,230,.28),rgba(130,118,230,.05))}
+.evt.ram .ei{background:rgba(214,208,255,.2)}
+#ramadan{background:radial-gradient(ellipse at 80% 0%,rgba(130,118,230,.18),transparent 60%)}
+.ramwrap{margin-top:22px;max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:20px}
+.ramt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ramt th{position:sticky;top:0;background:#0b1d1f;color:var(--gold);text-align:left;font-size:13px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ramt td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.05);font-size:15px}
+.ramt tr.today td{background:rgba(212,175,106,.16);font-weight:800}
+.ramt tr.past td{opacity:.45}
+.ramt td:nth-child(3){color:#d6d0ff}.ramt td:nth-child(4){color:#ffd9a0;font-weight:700}
 @media (prefers-reduced-motion:reduce){#fx,.cur-dot,.cur-ring{display:none}}
 /* Speed: no live blur, pause motion that is off screen, lighter effects on phones */
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -811,7 +847,7 @@ function prayerTimes(y, m, d, lat, lng, tz = 4) {
 
 let now = dubai(), city = CITIES[0], PT = [], F = 0, S = 0, M = 0, I = 0, dayKey = "";
 try { const c = localStorage.getItem("uaedaily.city"); const f = CITIES.find(x => x[0] === c); if (f) city = f; } catch (e) {}
-function calcPrayers() { PT = prayerTimes(now.y, now.mo, now.d, city[1], city[2]); F = mins(PT[0][1]); S = mins(PT[1][1]); M = mins(PT[4][1]); I = mins(PT[5][1]); dayKey = now.ymd + city[0]; }
+function calcPrayers() { PT = prayerTimes(now.y, now.mo, now.d, city[1], city[2]); F = mins(PT[0][1]); S = mins(PT[1][1]); M = mins(PT[4][1]); I = mins(PT[5][1]); dayKey = now.ymd + city[0]; renderRamadan(); }
 calcPrayers();
 const nextOf = cur => { let i = PT.findIndex(([n, s]) => n !== "Sunrise" && mins(s) > cur); if (i < 0) i = 0; return { i, left: ((mins(PT[i][1]) - cur) + 1440) % 1440 }; };
 const hm = n => Math.floor(n / 60) + "h " + (n % 60) + "m";
@@ -822,7 +858,10 @@ const FLAG = {
   PKR: '<rect width="30" height="20" fill="#01411c"/><rect width="7.5" height="20" fill="#fff"/><circle cx="19.5" cy="10" r="5" fill="#fff"/><circle cx="21" cy="8.9" r="4.3" fill="#01411c"/><circle cx="22.6" cy="7.2" r="1.2" fill="#fff"/>',
   PHP: '<rect width="30" height="10" fill="#0038a8"/><rect y="10" width="30" height="10" fill="#ce1126"/><path d="M0 0L17 10L0 20Z" fill="#fff"/><circle cx="5.5" cy="10" r="2.2" fill="#fcd116"/>',
   USD: '<rect width="30" height="20" fill="#fff"/>' + [0, 1, 2, 3, 4, 5, 6].map(i => `<rect y="${(i * 3.08).toFixed(2)}" width="30" height="1.54" fill="#b22234"/>`).join("") + '<rect width="12" height="10.8" fill="#3c3b6e"/>',
-  BDT: '<rect width="30" height="20" fill="#006a4e"/><circle cx="13.5" cy="10" r="5" fill="#f42a41"/>'
+  BDT: '<rect width="30" height="20" fill="#006a4e"/><circle cx="13.5" cy="10" r="5" fill="#f42a41"/>',
+  NPR: '<rect width="30" height="20" fill="#fff"/><path d="M9 1 L23 9 L13 9 L23 19 L9 19 Z" fill="#dc143c" stroke="#003893" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="7" r="1.6" fill="#fff"/><circle cx="13" cy="15" r="2" fill="#fff"/>',
+  LKR: '<rect width="30" height="20" fill="#ffbe29"/><rect x="2" y="2" width="5" height="16" fill="#00534e"/><rect x="7" y="2" width="5" height="16" fill="#eb7400"/><rect x="13" y="2" width="15" height="16" fill="#8d153a"/><circle cx="20.5" cy="10" r="3.5" fill="#ffbe29"/>',
+  EGP: '<rect width="30" height="6.7" fill="#ce1126"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#000"/><circle cx="15" cy="10" r="2.2" fill="#c09300"/>'
 };
 const flag = c => `<svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[c] || `<rect width="30" height="20" rx="3" fill="#d4af6a"/><text x="15" y="14" text-anchor="middle" font-size="9" font-weight="700" fill="#1b1407" font-family="Manrope,sans-serif">${c}</text>`}</svg>`;
 
@@ -889,7 +928,7 @@ function tick() {
 
 // ---- Currency (live when online, saved rates otherwise)
 const CUR = { AED: "UAE dirham", INR: "Indian rupee", PKR: "Pakistani rupee", PHP: "Philippine peso", BDT: "Bangladeshi taka", LKR: "Sri Lankan rupee", NPR: "Nepalese rupee", EGP: "Egyptian pound", USD: "US dollar", EUR: "Euro", GBP: "British pound" };
-const SYM = { AED: "AED ", INR: "₹", PKR: "Rs ", PHP: "₱", USD: "$", EUR: "€", GBP: "£" };
+const SYM = { AED: "AED ", INR: "₹", PKR: "Rs ", PHP: "₱", USD: "$", EUR: "€", GBP: "£", BDT: "Tk ", NPR: "Rs ", LKR: "Rs ", EGP: "E£" };
 let FX = { asOf: D.fx.asOf, perAED: { ...D.fx.perAED }, live: false };
 const rate = c => c === "AED" ? 1 : FX.perAED[c];
 const have = () => ["AED", ...Object.keys(CUR).filter(c => c !== "AED" && FX.perAED[c])];
@@ -898,11 +937,11 @@ function renderFx() {
   const opts = sel => have().map(c => `<option value="${c}"${c === sel ? " selected" : ""}>${c} · ${esc(CUR[c])}</option>`).join("");
   $("from").innerHTML = opts(have().includes(keep.f) ? keep.f : "AED"); $("to").innerHTML = opts(have().includes(keep.t) ? keep.t : "INR");
   $("fxAsOf").textContent = FX.asOf;
-  $("fxCards").innerHTML = ["INR", "PKR", "PHP", "USD"].filter(c => FX.perAED[c]).map(c => `<div class="fxc">${flag(c)}<span>1 AED to ${esc(CUR[c])}</span><strong data-roll="${esc(num(FX.perAED[c], c === "USD" ? 4 : 2))}"></strong><small>AED 1,000 = ${esc((SYM[c] || c + " ") + num(FX.perAED[c] * 1000, 0))}</small></div>`).join("");
+  $("fxCards").innerHTML = ["INR", "PKR", "PHP", "BDT", "NPR", "LKR", "EGP", "USD"].filter(c => FX.perAED[c]).map(c => `<div class="fxc">${flag(c)}<span>1 AED to ${esc(CUR[c])}</span><strong data-roll="${esc(num(FX.perAED[c], c === "USD" ? 4 : 2))}"></strong><small>AED 1,000 = ${esc((SYM[c] || c + " ") + num(FX.perAED[c] * 1000, 0))}</small></div>`).join("");
   $("fxCards").querySelectorAll("[data-roll]").forEach(e => rollTo(e, e.dataset.roll));
   $("fxCredit").innerHTML = FX.live ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:var(--gold)">Rates By Exchange Rate API</a>' : "";
   $("fxSrc").innerHTML = FX.live ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:var(--gold)">Rates By Exchange Rate API</a>' : "mid-market reference rates";
-  rollTo($("sInr"), "₹" + num(FX.perAED.INR)); inrSub();
+  rollTo($("sInr"), "₹" + num(FX.perAED.INR)); inrSub(); raCheck();
   fx();
 }
 const fx = () => {
@@ -960,7 +999,9 @@ function evtUpd() {
     ["2027-12-02T00:00", "🇦🇪", "UAE National Day", "Happy National Day! 🇦🇪", 0],
     ["2028-01-01T00:00", "🎆", "New Year 2028 fireworks", "Happy New Year 2028!", 0]
   ];
+  if (ramadanPill()) return;
   const el = $("evt"), t = Date.now();
+  el.classList.remove("ram");
   for (const [d, ic, name, today, moon] of EV) {
     const at = new Date(d + ":00+04:00").getTime();
     if (t >= at + 864e5) continue;
@@ -1058,6 +1099,78 @@ $("waBtn").addEventListener("click", async e => {
   if (navigator.canShare && navigator.canShare({ files: [file] })) sb.onclick = () => navigator.share({ files: [file], text: "Today in the UAE · https://uaedaily.netlify.app/" }).catch(() => {});
   else { sb.remove(); dl.classList.add("p"); }
 });
+// ---- Ramadan countdown and timetable (expected dates; moon sighting decides)
+function ramadanPill() {
+  const el = $("evt"); if (!el || !PT.length) return false;
+  const n = dubai(), RS = "2027-02-08", RE = "2027-03-09", pv = /[?&]preview=ramadan/.test(location.search);
+  if (!pv && !(n.ymd >= RS && n.ymd < RE)) return false;
+  const day = pv ? 1 : Math.round((Date.parse(n.ymd) - Date.parse(RS)) / 864e5) + 1;
+  const cur = n.h * 60 + n.m, fj = mins(PT[0][1]), mg = mins(PT[4][1]);
+  let lbl, at, left;
+  if (cur < fj) { lbl = "Suhoor ends"; at = PT[0][1]; left = fj - cur; }
+  else if (cur < mg) { lbl = "Iftar"; at = PT[4][1]; left = mg - cur; }
+  else { const tm = new Date(Date.UTC(n.y, n.mo - 1, n.d + 1)), T = prayerTimes(tm.getUTCFullYear(), tm.getUTCMonth() + 1, tm.getUTCDate(), city[1], city[2]); lbl = "Suhoor ends"; at = T[0][1]; left = 1440 - cur + mins(at); }
+  el.innerHTML = `<span class="ei">🌙</span><span><b>Ramadan day ${day}</b> · ${lbl} in <span class="cd">${hm(left)}</span> <small>(${esc(t12(at))}, ${esc(city[0])})</small></span>`;
+  el.href = "#ramadan"; el.classList.add("ram"); el.hidden = false; return true;
+}
+function renderRamadan() {
+  const tb = $("ramT"); if (!tb) return;
+  const n = dubai(), RS = Date.UTC(2027, 1, 8);
+  if (n.ymd >= "2027-03-10") { $("ramadan").hidden = true; return; }
+  $("ramTitle").textContent = "Ramadan 2027 timings · " + city[0];
+  let rows = "";
+  for (let i = 0; i < 30; i++) {
+    const dt = new Date(RS + i * 864e5), y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+    const ymd = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, T = prayerTimes(y, m, d, city[1], city[2]);
+    const lab = dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    rows += `<tr class="${ymd === n.ymd ? "today" : ymd < n.ymd ? "past" : ""}"><td>${i + 1}${i === 29 ? "*" : ""}</td><td>${lab}</td><td>${esc(t12(T[0][1]))}</td><td>${esc(t12(T[4][1]))}</td></tr>`;
+  }
+  tb.innerHTML = rows + `<tr><td colspan="4" style="font-size:12px;color:var(--mut)">* Ramadan has 29 or 30 days; Eid Al Fitr is expected on 9 or 10 March.</td></tr>`;
+}
+// ---- Rate alert (stored only in this browser)
+const RA_KEY = "uaedaily.rateAlert";
+function raGet() { try { return JSON.parse(localStorage.getItem(RA_KEY)) || null; } catch (e) { return null; } }
+function raPut(v) { try { v ? localStorage.setItem(RA_KEY, JSON.stringify(v)) : localStorage.removeItem(RA_KEY); } catch (e) {} }
+function raSym(c) { return (SYM[c] || c + " ").trim() + (SYM[c] && SYM[c].endsWith(" ") ? " " : ""); }
+function raShow() {
+  const a = raGet(), st = $("raStatus"); if (!st) return;
+  $("raDel").hidden = !a;
+  if (!a) { st.className = "ra-s"; st.textContent = "Works on this phone or computer whenever UAE Daily is open or installed as an app. Nothing is sent to us."; return; }
+  const nowR = FX.perAED[a.cur];
+  if (a.hit) { st.className = "ra-s hit"; st.textContent = `🎉 Target reached on ${a.hit}: 1 AED = ${raSym(a.cur)}${num(a.hitRate)}. Set a new target any time.`; return; }
+  st.className = "ra-s on"; st.textContent = `✅ Alert on: tell me when 1 AED ≥ ${raSym(a.cur)}${num(a.val)}${nowR ? ` (now ${raSym(a.cur)}${num(nowR)})` : ""}. Checked each time UAE Daily is open.`;
+}
+function raCheck() {
+  const a = raGet(); if (!a || a.hit || !FX.live) { raShow(); return; }
+  const r = FX.perAED[a.cur];
+  if (r && r >= a.val) {
+    a.hit = dubai().label; a.hitRate = r; raPut(a);
+    const msg = `1 AED = ${raSym(a.cur)}${num(r)}, your target of ${raSym(a.cur)}${num(a.val)} is reached.`;
+    try { if ("Notification" in window && Notification.permission === "granted") {
+      const opt = { body: msg, icon: "/img/icon-192.png", tag: "uaedaily-rate" };
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(reg => reg.showNotification("UAE Daily rate alert", opt)).catch(() => new Notification("UAE Daily rate alert", opt));
+      else new Notification("UAE Daily rate alert", opt);
+    } } catch (e) {}
+    const t = document.createElement("div"); t.className = "ratoast"; t.textContent = "🔔 " + msg; document.body.appendChild(t); setTimeout(() => t.remove(), 9000);
+  }
+  raShow();
+}
+function raInit() {
+  const sel = $("raCur"); if (!sel) return;
+  sel.innerHTML = ["INR", "PKR", "PHP", "BDT", "NPR", "LKR", "EGP", "USD"].map(c => `<option value="${c}">${c}</option>`).join("");
+  const a = raGet(); if (a) { sel.value = a.cur; $("raVal").value = a.val; }
+  const hint = () => { const r = FX.perAED[sel.value]; $("raVal").placeholder = r ? num(r * 1.01) : ""; };
+  sel.addEventListener("change", hint); hint();
+  $("raSet").addEventListener("click", async () => {
+    const v = parseFloat($("raVal").value); if (!(v > 0)) { $("raVal").focus(); return; }
+    raPut({ cur: sel.value, val: v, set: Date.now() });
+    try { if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); } catch (e) {}
+    raCheck();
+  });
+  $("raDel").addEventListener("click", () => { raPut(null); $("raVal").value = ""; raShow(); });
+  raShow();
+}
+raInit();
 loadInrChange();
 renderFx();
 
@@ -1383,6 +1496,54 @@ rm.addEventListener("change", onRm);
 if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("pz", !e.isIntersecting)), { rootMargin: "100px" }); document.querySelectorAll("header.hero, .ticker, section.band").forEach(el => io.observe(el)); }
 }
 </script>
+<script>
+{
+// Language switch: translates the page text in the browser. English is the original.
+const L = { en: "English", ml: "മലയാളം", hi: "हिन्दी", ur: "اردو", ar: "العربية" }, IDX = { ml: 0, hi: 1, ur: 2, ar: 3 };
+let lang = "en";
+try { lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("uaedaily.lang") || "en"; } catch (e) {}
+if (!L[lang]) lang = "en";
+const sel = document.getElementById("lang");
+if (sel) {
+  sel.innerHTML = Object.entries(L).map(([k, v]) => `<option value="${k}"${k === lang ? " selected" : ""}>${v}</option>`).join("");
+  sel.addEventListener("change", () => { try { localStorage.setItem("uaedaily.lang", sel.value); } catch (e) {} const u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.pathname + u.search + u.hash; });
+}
+if (lang !== "en") fetch("i18n.json").then(r => r.json()).then(({ T, P }) => {
+  const i = IDX[lang], D = new Map(T.map(r => [r[0], r[i + 1]])), PR = P.map(([re, t]) => [new RegExp(re), t[i]]);
+  document.documentElement.lang = lang;
+  if (lang === "ar" || lang === "ur") document.documentElement.classList.add("rtl");
+  const tr = s => {
+    const k = s.trim(); if (!k || !/[A-Za-z]/.test(k)) return null;
+    if (D.has(k)) return s.replace(k, D.get(k));
+    for (const [re, t] of PR) { const m = k.match(re); if (m) return s.replace(k, t.replace(/\{(\d)\}/g, (_, n) => D.get(m[n]) || m[n])); }
+    return null;
+  };
+  const seen = new WeakMap();
+  const doText = n => {
+    const p = n.parentElement; if (!p || p.closest("script,style,#ml,svg,#postText,.wam,[data-no-tr]")) return;
+    if (seen.get(n) === n.nodeValue) return;
+    const r = tr(n.nodeValue); if (r !== null && r !== n.nodeValue) n.nodeValue = r;
+    seen.set(n, n.nodeValue);
+  };
+  const walk = root => { if (root.nodeType === 3) return doText(root); if (root.nodeType !== 1) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) doText(n); };
+  walk(document.body);
+  let q = new Set(), busy = false;
+  new MutationObserver(ms => {
+    for (const m of ms) { if (m.type === "characterData") q.add(m.target); else m.addedNodes.forEach(a => q.add(a)); }
+    if (!busy) { busy = true; requestAnimationFrame(() => { busy = false; const s = q; q = new Set(); s.forEach(walk); }); }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+}).catch(() => {});
+}
+</script>
+<style>
+.langsel{position:absolute;top:14px;right:14px;z-index:3;display:flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:999px;border:1px solid rgba(212,175,106,.45);background:rgba(4,18,20,.7);font-size:13px}
+.langsel select{appearance:auto;border:0;background:transparent;color:#f3dca0;font:600 13px Manrope,sans-serif;padding:4px 2px;max-width:120px;cursor:pointer}
+.langsel select option{color:#000}
+.langsel select{min-height:0!important;height:auto!important;width:auto!important}
+@media(max-width:620px){.langsel{position:static;display:inline-flex;width:fit-content;margin:0 0 10px}}
+.rtl p,.rtl h1,.rtl h2,.rtl h3,.rtl td,.rtl .hol div,.rtl .svcs a,.rtl .ra-t,.rtl .glass span,.rtl .glass b,.rtl .glass small,.rtl s-t,.rtl .stats strong + *{unicode-bidi:plaintext;text-align:start}
+.rtl .cd{unicode-bidi:isolate;direction:ltr}
+</style>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>
 {
