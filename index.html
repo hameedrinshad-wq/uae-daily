@@ -9,9 +9,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="UAE Daily: gold rate, AED to INR, prayer times and petrol prices">
 <meta property="og:description" content="Free UAE daily guide: Dubai gold rate, AED to INR, PKR and PHP converter, prayer times for every emirate, petrol prices, weather, official service links and a free visa expiry reminder. In English and Malayalam.">
-<meta property="og:image" content="https://uaedaily.netlify.app/img/hero-night.jpg">
-<meta property="og:url" content="https://uaedaily.netlify.app/">
-<link rel="canonical" href="https://uaedaily.netlify.app/">
+<meta property="og:image" content="https://uaedaily.net/img/hero-night.jpg">
+<meta property="og:url" content="https://uaedaily.net/">
+<link rel="canonical" href="https://uaedaily.net/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='15' fill='%23e8b23a'/%3E%3Cpath d='M5 21h20M8 21v-6h3v6M13 21V8l2-3 2 3v13M19 21v-8h3v8' stroke='%23073f45' stroke-width='2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1069,7 +1069,7 @@ async function rateCard() {
     ["1 AED → Indian rupee", "₹" + n(FX.perAED.INR) + chg, "#9be8c2", "#2fbf7a"], ["1 AED → Pakistani rupee", "Rs " + n(FX.perAED.PKR), "#9be8c2", "#2fbf7a"],
     ["1 AED → Philippine peso", "₱" + n(FX.perAED.PHP), "#9be8c2", "#2fbf7a"], ["Super 98 petrol / litre", "AED " + n(D.fuel.p[0][1]), "#ffc08f", "#e07b3a"],
     [city[0] + " weather", WX.now + "°C · " + WX.text, "#bfe9fb", "#3d93b3"]];
-  x.fillStyle = "#9d978a"; x.font = `600 26px ${SAN}`; x.textAlign = "right"; x.fillText("uaedaily.netlify.app", 1004, 140); x.textAlign = "left";
+  x.fillStyle = "#9d978a"; x.font = `600 26px ${SAN}`; x.textAlign = "right"; x.fillText("uaedaily.net", 1004, 140); x.textAlign = "left";
   rows.forEach(([l, v, col, bar], i) => { const y = 286 + i * 106;
     x.fillStyle = "rgba(255,255,255,.055)"; x.beginPath(); x.roundRect ? x.roundRect(76, y, 928, 92, 20) : x.rect(76, y, 928, 92); x.fill();
     x.fillStyle = bar; x.fillRect(76, y + 18, 6, 56);
@@ -1084,7 +1084,7 @@ async function rateCard() {
   return c;
 }
 function shareSummary() {
-  return `UAE Daily · ${dubai().label}\nGold 24K: AED ${num(D.gold.k[0][1])} · 22K: AED ${num(D.gold.k[1][1])}\n1 AED = ₹${num(FX.perAED.INR)} · Rs ${num(FX.perAED.PKR)} · ₱${num(FX.perAED.PHP)}\nSuper 98: AED ${num(D.fuel.p[0][1])}/litre\nMore: https://uaedaily.netlify.app/`;
+  return `UAE Daily · ${dubai().label}\nGold 24K: AED ${num(D.gold.k[0][1])} · 22K: AED ${num(D.gold.k[1][1])}\n1 AED = ₹${num(FX.perAED.INR)} · Rs ${num(FX.perAED.PKR)} · ₱${num(FX.perAED.PHP)}\nSuper 98: AED ${num(D.fuel.p[0][1])}/litre\nMore: https://uaedaily.net/`;
 }
 $("waBtn").addEventListener("click", async e => {
   e.preventDefault();
@@ -1096,7 +1096,7 @@ $("waBtn").addEventListener("click", async e => {
   const c = await rateCard(); const blob = await new Promise(r => c.toBlob(r, "image/png")); const url = URL.createObjectURL(blob);
   m.querySelector("img").src = url; const dl = m.querySelector('[data-a="dl"]'); dl.href = url; dl.download = "UAE-Daily-" + dubai().ymd + ".png";
   const file = new File([blob], "UAE-Daily-" + dubai().ymd + ".png", { type: "image/png" }), sb = m.querySelector('[data-a="share"]');
-  if (navigator.canShare && navigator.canShare({ files: [file] })) sb.onclick = () => navigator.share({ files: [file], text: "Today in the UAE · https://uaedaily.netlify.app/" }).catch(() => {});
+  if (navigator.canShare && navigator.canShare({ files: [file] })) sb.onclick = () => navigator.share({ files: [file], text: "Today in the UAE · https://uaedaily.net/" }).catch(() => {});
   else { sb.remove(); dl.classList.add("p"); }
 });
 // ---- Ramadan countdown and timetable (expected dates; moon sighting decides)
