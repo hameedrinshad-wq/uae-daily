@@ -99,7 +99,9 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
       <span class="live"><i></i><span id="liveCity">Live in Dubai</span></span>
       <div class="clock" id="clock">--:--<small></small></div>
       <p class="date" id="today"></p>
+      <p class="greet" id="greet"></p>
       <h1>Today in the UAE</h1>
+      <a class="evt" id="evt" href="#post" hidden></a>
       <div class="stats" id="stats"></div>
       <div class="acts">
         <a class="btn" id="shareTop" href="#post">Share today's update</a>
@@ -658,6 +660,20 @@ s-cld::before{content:"";position:absolute;width:30px;height:30px;border-radius:
 s-cld.b{top:62%;width:52px;height:16px;opacity:.13;animation-duration:22s;animation-delay:-9s}
 s-cld.b::before{width:22px;height:22px;top:-10px}
 @keyframes cld{from{left:-90px}to{left:110%}}
+/* Greeting, Hijri date, event countdown, rupee change */
+.hero .greet{margin:-6px 0 2px;font-size:15px;font-weight:600;color:#f3dca0;letter-spacing:.2px}
+.hero .date .hj{color:#e6c681;white-space:nowrap}
+.evt{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;margin:-8px 0 16px;padding:7px 14px 7px 8px;border:1px solid rgba(212,175,106,.5);border-radius:999px;background:linear-gradient(90deg,rgba(212,175,106,.18),rgba(212,175,106,.04));color:#f6ead0;font-size:14px;text-decoration:none;box-shadow:0 0 0 0 rgba(212,175,106,.4)}
+.evt[hidden]{display:none}
+.evt .ei{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(212,175,106,.2);font-size:16px;flex:none}
+.evt b{color:#fff3cf;font-weight:700}
+.evt .cd{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:800;white-space:nowrap}
+.evt small{color:#cbbd9c;font-size:12px}
+s-chip.up{background:rgba(70,200,130,.18)!important;color:#9be8c2!important;border-color:rgba(130,225,175,.5)!important}
+s-chip.dn{background:rgba(255,120,100,.14)!important;color:#ffb4a6!important;border-color:rgba(255,140,120,.45)!important}
+.hero .date .hj i{font-style:normal}
+s-chip .sm{display:none}
+@media(max-width:520px){.evt{font-size:13px}.evt small{display:none}.hero .date .hj{display:block}.hero .date .hj i{display:none}s-chip .lg{display:none}s-chip .sm{display:inline}}
 @media (prefers-reduced-motion:reduce){#fx,.cur-dot,.cur-ring{display:none}}
 /* Speed: no live blur, pause motion that is off screen, lighter effects on phones */
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -673,8 +689,8 @@ nav{background:rgba(4,18,20,.96)}
 {
 // ===== Update this block every morning (gold) and every month (petrol) =====
 const D = {
-  gold: { asOf: "23 Dec 2026, evening", k: [["24K", 431.00], ["22K", 399.25], ["21K", 382.75], ["18K", 328.00]],
-    trend: [["15 Dec", 443.00], ["16 Dec", 442.50], ["17 Dec", 443.00], ["18 Dec", 446.25], ["21 Dec", 437.00], ["22 Dec", 433.00], ["23 Dec", 431.00]] },
+  gold: { asOf: "23 Dec 2026, evening", k: [["24K", 434.75], ["22K", 402.50], ["21K", 386.00], ["18K", 330.75]],
+    trend: [["15 Dec", 443.00], ["16 Dec", 442.50], ["17 Dec", 443.00], ["18 Dec", 446.25], ["21 Dec", 437.00], ["22 Dec", 433.00], ["23 Dec", 434.75]] },
   fuel: { month: "December 2026", next: "January prices are announced at the end of December", p: [["Super 98", 3.28, 4.16, "#f2d896"], ["Special 95", 3.16, 4.04, "#d4af6a"], ["E-Plus 91", 3.09, 3.97, "#b38c48"], ["Diesel", 4.24, 4.75, "#8c6f3c"]] },
   // Saved figures, shown only when live data can't load
   fx: { asOf: "Rates as of 23 Dec 2026, 4:02 AM", perAED: { INR: 25.28, PKR: 75.31, PHP: 17.50, USD: 1 / 3.6725 } },
@@ -807,7 +823,9 @@ function tick() {
   if (now.m !== lastMin) {
     lastMin = now.m;
     const cur = now.h * 60 + now.m;
-    $("today").textContent = now.label;
+    $("today").innerHTML = esc(now.label) + hijriTxt();
+    greetUpd(now.h);
+    evtUpd();
     $("liveCity").textContent = "Live in " + city[0];
     setSky(cur);
     const n = nextOf(cur);
@@ -839,7 +857,7 @@ function renderFx() {
   $("fxCards").querySelectorAll("[data-roll]").forEach(e => rollTo(e, e.dataset.roll));
   $("fxCredit").innerHTML = FX.live ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:var(--gold)">Rates By Exchange Rate API</a>' : "";
   $("fxSrc").innerHTML = FX.live ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:var(--gold)">Rates By Exchange Rate API</a>' : "mid-market reference rates";
-  rollTo($("sInr"), "₹" + num(FX.perAED.INR)); $("sInrS").textContent = "AED 1,000 = ₹" + num(FX.perAED.INR * 1000, 0);
+  rollTo($("sInr"), "₹" + num(FX.perAED.INR)); inrSub();
   fx();
 }
 const fx = () => {
@@ -861,6 +879,55 @@ async function loadFx() {
     renderFx(); renderTicker(); renderPost();
   } catch (e) { /* keep saved rates */ }
 }
+// ---- Hijri date, greeting, event countdown, rupee change since yesterday
+var INRCHG = null;
+function inrSub() {
+  const base = "AED 1,000 = ₹" + num(FX.perAED.INR * 1000, 0);
+  if (INRCHG === null || Math.abs(INRCHG) < 0.005) { $("sInrS").textContent = base; return; }
+  const up = INRCHG > 0;
+  $("sInrS").innerHTML = `<s-chip class="${up ? "up" : "dn"}" title="${up ? "You get more rupees than yesterday" : "You get fewer rupees than yesterday"}">${up ? "▲" : "▼"} ${esc(num(Math.abs(INRCHG)))} <span class="lg">${up ? "· good time to send" : "vs yesterday"}</span><span class="sm">today</span></s-chip>`;
+}
+async function loadInrChange() {
+  try {
+    const day = new Date(Date.now() - 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Dubai" });
+    const get = async v => (await (await fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${v}/v1/currencies/aed.json`, { signal: timeout(7000) })).json());
+    const [a, b] = await Promise.all([get("latest"), get(day)]);
+    if (a && b && a.date !== b.date && a.aed && b.aed && a.aed.inr && b.aed.inr) { INRCHG = a.aed.inr - b.aed.inr; inrSub(); }
+  } catch (e) { /* no change signal */ }
+}
+function hijriTxt() {
+  try { const p = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "Asia/Dubai", day: "numeric", month: "long", year: "numeric" }).formatToParts(new Date()), g = k => p.find(x => x.type === k)?.value;
+    const y = (g("year") || "").replace(/\D/g, ""); return y ? ` <span class="hj"><i>· </i>${esc(g("day"))} ${esc(g("month"))} ${esc(y)}</span>` : ""; } catch (e) { return ""; }
+}
+function greetUpd(h) {
+  const [w, ic] = h >= 5 && h < 12 ? ["Good morning", "☀️"] : h >= 12 && h < 17 ? ["Good afternoon", "🌤️"] : h >= 17 && h < 21 ? ["Good evening", "🌆"] : ["Good night", "🌙"];
+  $("greet").textContent = `${w}, ${city[0]} ${ic}`;
+}
+function evtUpd() {
+  // Dubai time. Moon-sighting dates are the expected dates and may move by a day.
+  const EV = [
+    ["2027-01-01T00:00", "🎆", "New Year 2027 fireworks", "Happy New Year 2027!", 0],
+    ["2027-02-08T00:00", "🌙", "Ramadan begins", "Ramadan Kareem!", 1],
+    ["2027-03-09T00:00", "🕌", "Eid Al Fitr", "Eid Mubarak!", 1],
+    ["2027-05-16T00:00", "🐑", "Eid Al Adha", "Eid Al Adha Mubarak!", 1],
+    ["2027-06-06T00:00", "📿", "Islamic New Year", "Happy Islamic New Year!", 1],
+    ["2027-08-14T00:00", "✨", "Prophet's Birthday holiday", "Mawlid holiday today", 1],
+    ["2027-12-02T00:00", "🇦🇪", "UAE National Day", "Happy National Day! 🇦🇪", 0],
+    ["2028-01-01T00:00", "🎆", "New Year 2028 fireworks", "Happy New Year 2028!", 0]
+  ];
+  const el = $("evt"), t = Date.now();
+  for (const [d, ic, name, today, moon] of EV) {
+    const at = new Date(d + ":00+04:00").getTime();
+    if (t >= at + 864e5) continue;
+    if (t >= at) { el.innerHTML = `<span class="ei">${ic}</span><b>${esc(today)}</b>`; el.hidden = false; return; }
+    const m = Math.floor((at - t) / 6e4), dd = Math.floor(m / 1440), hh = Math.floor(m % 1440 / 60), mm = m % 60;
+    const cd = dd > 0 ? `${dd}d ${String(hh).padStart(2, "0")}h ${String(mm).padStart(2, "0")}m` : `${hh}h ${String(mm).padStart(2, "0")}m`;
+    el.innerHTML = `<span class="ei">${ic}</span><span><b>${esc(name)}</b> in <span class="cd">${cd}</span>${moon ? " <small>(expected)</small>" : ""}</span>`;
+    el.hidden = false; return;
+  }
+  el.hidden = true;
+}
+loadInrChange();
 renderFx();
 
 // ---- Ticker
