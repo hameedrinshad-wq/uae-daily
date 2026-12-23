@@ -37,6 +37,10 @@ label{font-size:14px;font-weight:700;display:block;margin-bottom:6px}
 .note{font-size:13px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UAE Daily">
 </head>
 <body>
 
@@ -59,7 +63,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
   <div class="wrap">
     <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#e8b23a"/><path d="M5 21h20M8 21v-6h3v6M13 21V8l2-3 2 3v13M19 21v-8h3v8" stroke="#073f45" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>UAE <b>Daily</b></a>
     <div class="links">
-      <a href="#rates">Currency</a><a href="#gold">Gold</a><a href="#prayer">Prayer times</a><a href="#fuel">Petrol</a><a href="#weather">Weather</a><a href="#services">Services</a><a href="#reminder">Reminder</a><a href="#ml" lang="ml">മലയാളം</a>
+      <a href="#rates">Currency</a><a href="#gold">Gold</a><a href="#prayer">Prayer times</a><a href="#fuel">Petrol</a><a href="#weather">Weather</a><a href="#holidays">Holidays</a><a href="#services">Services</a><a href="#reminder">Reminder</a><a href="#ml" lang="ml">മലയാളം</a>
     </div>
     <label class="city" for="city"><span>City</span><select id="city" aria-label="City for prayer times and weather"></select></label>
   </div>
@@ -93,10 +97,10 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 @keyframes shim{50%{transform:translateX(18px);opacity:.5}}
 </style>
 <header class="band hero" id="top">
-  <div class="scene" aria-hidden="true"><img id="bgDay" src="img/hero-day.jpg" alt=""><img id="bgNight" src="img/hero-night.jpg" alt=""></div>
+  <div class="scene" aria-hidden="true"><img id="bgDay" src="/.netlify/images?url=/img/hero-day.jpg&w=1600&q=72" alt=""><img id="bgNight" src="/.netlify/images?url=/img/hero-night.jpg&w=1600&q=72" alt=""></div>
   <div class="wrap">
     <div class="glass">
-      <span class="live"><i></i><span id="liveCity">Live in Dubai</span></span>
+      <span class="live"><i></i><span id="liveCity">Live in Dubai</span></span><span class="fresh" id="fresh" title="Live figures on this page refresh by themselves every 30 minutes"><i></i><b>Updated just now</b></span>
       <div class="clock" id="clock">--:--<small></small></div>
       <p class="date" id="today"></p>
       <p class="greet" id="greet"></p>
@@ -104,6 +108,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
       <a class="evt" id="evt" href="#post" hidden></a>
       <div class="stats" id="stats"></div>
       <div class="acts">
+        <a class="btn wa" id="waBtn" href="#post">📲 Share rates image</a>
         <a class="btn" id="shareTop" href="#post">Share today's update</a>
         <a class="btn ghost" href="#rates">Convert money</a>
       </div>
@@ -156,7 +161,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
     <h2>Gold rate in Dubai</h2>
     <p class="sub" id="goldAsOf"></p>
     <div class="goldgrid">
-      <figure class="goldpic"><img src="img/gold.jpg" alt="Close-up of shining gold"><figcaption><span>24K gold today</span><strong id="gpPrice" class="gshim"></strong><small>per gram, Dubai</small></figcaption></figure>
+      <figure class="goldpic"><img src="/.netlify/images?url=/img/gold.jpg&w=1600&q=72" alt="Close-up of shining gold"><figcaption><span>24K gold today</span><strong id="gpPrice" class="gshim"></strong><small>per gram, Dubai</small></figcaption></figure>
       <div class="card">
         <div class="krows" id="krows" role="radiogroup" aria-label="Karat"></div>
         <p class="note" style="margin:10px 0 0">AED per gram, retail rate before making charges and 5% VAT. Tap a karat to use it below.</p>
@@ -211,7 +216,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 </section>
 
 <style>
-#prayer{background:linear-gradient(180deg,rgba(8,20,26,.15),rgba(8,20,26,.2) 35%,rgba(8,20,26,.85) 62%),url(img/mosque.jpg) center top/100% auto no-repeat,#0d1419;color:#fff;padding-top:clamp(150px,24vw,330px)}
+#prayer{background:linear-gradient(180deg,rgba(8,20,26,.15),rgba(8,20,26,.2) 35%,rgba(8,20,26,.85) 62%),url(/.netlify/images?url=/img/mosque.jpg&w=1600&q=72) center top/100% auto no-repeat,#0d1419;color:#fff;padding-top:clamp(150px,24vw,330px)}
 @media(max-width:700px){#prayer{background-size:auto 340px,auto}}
 .p{color:var(--ink)}
 #prayer .sub{color:#e3ece9}
@@ -236,7 +241,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 </section>
 
 <style>
-#fuel{background:linear-gradient(180deg,rgba(6,14,16,.55),rgba(6,14,16,.82)),url(img/trails.jpg) center/cover;color:#fff}
+#fuel{background:linear-gradient(180deg,rgba(6,14,16,.55),rgba(6,14,16,.82)),url(/.netlify/images?url=/img/trails.jpg&w=1600&q=72) center/cover;color:#fff}
 #fuel .sub,#fuel .note{color:#d5e2e0}
 .g{color:var(--ink)}
 .gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:26px}
@@ -296,6 +301,14 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 .svcs span{font-size:14px;color:var(--mut)}
 .svcs em{font-style:normal;font-size:12px;color:var(--gold);grid-column:2}
 </style>
+<section class="band" id="holidays">
+  <div class="wrap">
+    <h2>UAE public holidays &amp; long weekends 2027</h2>
+    <p class="sub">Plan your breaks. Dates that depend on moon sighting are the expected dates and may move by a day. Official confirmation comes closer to each holiday.</p>
+    <div class="hol" id="hol"></div>
+  </div>
+</section>
+
 <section class="band" id="services">
   <div class="wrap">
     <h2>Official service shortcuts</h2>
@@ -305,7 +318,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 </section>
 
 <style>
-#reminder{background:linear-gradient(90deg,rgba(4,18,20,.95),rgba(4,18,20,.72)),url(img/hero-night.jpg) center/cover}
+#reminder{background:linear-gradient(90deg,rgba(4,18,20,.95),rgba(4,18,20,.72)),url(/.netlify/images?url=/img/hero-night.jpg&w=1600&q=72) center/cover}
 .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
 @media(max-width:880px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 .fields{display:grid;gap:14px}
@@ -473,14 +486,14 @@ nav{background:rgba(4,18,20,.88);backdrop-filter:blur(14px);-webkit-backdrop-fil
 .fxc{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink)}
 .fxc strong{font-family:"Cormorant Garamond",serif;font-size:32px}
 .fxc small{border-color:var(--line)}
-#prayer{background:linear-gradient(180deg,rgba(6,25,27,.1),rgba(6,25,27,.25) 35%,rgba(6,25,27,.92) 62%),url(img/mosque.jpg) center top/100% auto no-repeat,#06191b}
+#prayer{background:linear-gradient(180deg,rgba(6,25,27,.1),rgba(6,25,27,.25) 35%,rgba(6,25,27,.92) 62%),url(/.netlify/images?url=/img/mosque.jpg&w=1600&q=72) center top/100% auto no-repeat,#06191b}
 .arcwrap{background:rgba(4,18,20,.78);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .p{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink)}
 .p span{color:var(--mut)}
 .p strong{font-family:"Cormorant Garamond",serif;font-size:clamp(26px,2.6vw,32px)}
 .p.next{background:var(--goldg);color:#1b1407;box-shadow:0 18px 34px -18px rgba(212,175,106,.8)}
 .p.next span,.p em{color:#3d2e0e}
-#fuel{background:linear-gradient(180deg,rgba(4,18,20,.6),rgba(4,18,20,.88)),url(img/trails.jpg) center/cover}
+#fuel{background:linear-gradient(180deg,rgba(4,18,20,.6),rgba(4,18,20,.88)),url(/.netlify/images?url=/img/trails.jpg&w=1600&q=72) center/cover}
 .g{background:rgba(4,18,20,.74);border:1px solid var(--line);color:var(--ink);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .g::before{height:2px}
 .g h3{font-size:22px}
@@ -602,7 +615,7 @@ s-ov{position:absolute;inset:0;z-index:-2}
 .stats a.st .si{z-index:2;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 /* gold */
 .st-g{border-color:rgba(232,196,120,.6)!important}
-.st-g s-bg{background-image:url(img/gold.jpg)}
+.st-g s-bg{background-image:url(/.netlify/images?url=/img/gold.jpg&w=1600&q=72)}
 .st-g s-ov{background:linear-gradient(105deg,rgba(24,14,2,.93) 0%,rgba(24,14,2,.72) 55%,rgba(24,14,2,.3))}
 .st-g>span{color:#f1d9a0!important}
 .st-g::after{content:"";position:absolute;z-index:-1;top:-30%;bottom:-30%;width:70px;left:-120px;background:linear-gradient(90deg,transparent,rgba(255,240,200,.28),transparent);transform:skewX(-20deg);animation:stsweep 5s ease-in-out infinite}
@@ -611,7 +624,7 @@ s-spk{position:absolute;z-index:-1;width:16px;height:16px;opacity:0;background:r
 @keyframes spk{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%,55%{opacity:1;transform:scale(1) rotate(45deg)}}
 /* currency */
 .st-x{border-color:rgba(96,210,156,.55)!important}
-.st-x s-bg{background-image:url(img/money.jpg);background-position:75% 65%}
+.st-x s-bg{background-image:url(/.netlify/images?url=/img/money.jpg&w=1600&q=72);background-position:75% 65%}
 .st-x s-ov{background:linear-gradient(105deg,rgba(3,30,22,.95) 0%,rgba(3,30,22,.74) 55%,rgba(3,30,22,.28))}
 .st-x>span{color:#a9e6c9!important}
 .st-x .si{border-color:rgba(130,225,175,.6)!important}.st-x .si svg{stroke:#9be8c2!important}
@@ -625,7 +638,7 @@ s-flags .coin{animation:hop 2.4s ease-in-out infinite}
 @media(max-width:520px){s-flags{display:none}s-sub{font-size:11.5px}s-chip{font-size:11px;padding:1px 7px}}
 /* prayer */
 .st-p{border-color:rgba(176,166,255,.55)!important;color:#fff!important}
-.st-p s-bg{background-image:url(img/mosque.jpg);background-position:center 72%}
+.st-p s-bg{background-image:url(/.netlify/images?url=/img/mosque.jpg&w=1600&q=72);background-position:center 72%}
 .st-p s-ov{background:linear-gradient(105deg,rgba(16,13,48,.93) 0%,rgba(16,13,48,.62) 55%,rgba(16,13,48,.2))}
 .st-p>span{color:#d4cfff!important}
 .st-p .si{border-color:rgba(214,208,255,.6)!important;animation:moon 3.2s ease-in-out infinite}.st-p .si svg{stroke:#fff3c4!important;fill:rgba(255,243,196,.25)!important}
@@ -634,7 +647,7 @@ s-star{position:absolute;z-index:-1;width:3px;height:3px;border-radius:50%;backg
 @keyframes tw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
 /* petrol */
 .st-f{border-color:rgba(255,146,76,.55)!important}
-.st-f s-bg{background-image:url(img/trails.jpg)}
+.st-f s-bg{background-image:url(/.netlify/images?url=/img/trails.jpg&w=1600&q=72)}
 .st-f s-ov{background:linear-gradient(105deg,rgba(28,9,4,.93) 0%,rgba(28,9,4,.66) 55%,rgba(28,9,4,.25))}
 .st-f>span{color:#ffcfae!important}
 .st-f .si{border-color:rgba(255,168,108,.6)!important}.st-f .si svg{stroke:#ffb27a!important}
@@ -674,6 +687,36 @@ s-chip.dn{background:rgba(255,120,100,.14)!important;color:#ffb4a6!important;bor
 .hero .date .hj i{font-style:normal}
 s-chip .sm{display:none}
 @media(max-width:520px){.evt{font-size:13px}.evt small{display:none}.hero .date .hj{display:block}.hero .date .hj i{display:none}s-chip .lg{display:none}s-chip .sm{display:inline}}
+/* Fresh badge, gold trend line, sun times, share image, holidays */
+.fresh{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:12px;color:#bfe9d2;background:rgba(70,200,130,.12);border:1px solid rgba(130,225,175,.35);vertical-align:middle}
+.fresh b{font-weight:600}
+.fresh i{width:7px;height:7px;border-radius:50%;background:#58d68d;animation:frp 2.4s ease-out infinite}
+@keyframes frp{0%{box-shadow:0 0 0 0 rgba(88,214,141,.6)}70%,100%{box-shadow:0 0 0 7px rgba(88,214,141,0)}}
+s-spark{position:absolute;left:0;right:0;bottom:0;height:40%;z-index:-1;pointer-events:none;display:block}
+s-spark svg{width:100%;height:100%;display:block}
+.sunrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;position:relative;font-size:12.5px;color:#d6f1fb}
+.sunrow span{padding:2px 9px;border-radius:999px;background:rgba(3,20,30,.45);border:1px solid rgba(160,220,245,.35);white-space:nowrap}
+.sunrow .beach{background:rgba(255,211,110,.18);border-color:rgba(255,211,110,.6);color:#ffe3a3;font-weight:700}
+.btn.wa{background:#25d366!important;color:#06311a!important;border-color:transparent!important}
+.btn.wa:hover{background:#2fe072!important}
+.wam{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px}
+.wam .box{position:relative;background:#0b1d1f;border:1px solid rgba(212,175,106,.5);border-radius:22px;padding:14px;width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;color:#f6ead0;text-align:center}
+.wam img{width:100%;border-radius:14px;display:block;background:#06191b;min-height:120px}
+.wam .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.wam .row button,.wam .row a{flex:1 1 120px;padding:11px 10px;border-radius:999px;font-weight:800;font-size:14px;font-family:inherit;text-decoration:none;cursor:pointer;border:1px solid rgba(212,175,106,.6);background:transparent;color:#f3dca0}
+.wam .row .p{background:#25d366;border-color:transparent;color:#06311a}
+.wam .cls{position:absolute;right:10px;top:6px;background:none;border:0;color:#cbbd9c;font-size:26px;cursor:pointer;z-index:1}
+.wam small{display:block;margin-top:8px;color:#a99f88;font-size:12px}
+.hol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:26px}
+.hol div{position:relative;padding:18px 18px 16px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(212,175,106,.10),rgba(255,255,255,.02))}
+.hol div.past{opacity:.45}
+.hol div.next{border-color:var(--gold);box-shadow:0 0 0 1px rgba(212,175,106,.35),0 18px 40px -24px rgba(212,175,106,.5)}
+.hol .dt{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:700;color:var(--gold);line-height:1;display:block;padding-right:36px}
+.hol .nm{display:block;margin-top:6px;font-weight:700;color:var(--ink)}
+.hol .ln{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(70,200,130,.16);color:#9be8c2;border:1px solid rgba(130,225,175,.45)}
+.hol .ic{position:absolute;right:14px;top:14px;font-size:26px}
+.hol small{display:block;color:var(--mut);font-size:12px;margin-top:6px}
+@media(max-width:520px){.fresh{margin:6px 0 0}}
 @media (prefers-reduced-motion:reduce){#fx,.cur-dot,.cur-ring{display:none}}
 /* Speed: no live blur, pause motion that is off screen, lighter effects on phones */
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -813,6 +856,7 @@ $("stats").innerHTML = [
 ].map(([h, l, id, k]) => `<a href="${h}" class="st st-${k}"><s-bg aria-hidden="true"></s-bg><s-ov aria-hidden="true"></s-ov>${DECOR[k]}<i class="si" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[id]}</svg></i><span id="${id}L">${esc(l)}</span><strong id="${id}"></strong><s-sub><s-t id="${id}S"></s-t>${k === "x" ? DECOR.xf : ""}</s-sub>${k === "p" ? `<s-bar aria-hidden="true"><s-fill id="sPrBar" style="width:0"></s-fill></s-bar>` : ""}<s-go aria-hidden="true">→</s-go></a>`).join("");
 $("sGold").textContent = aed(g24); $("sGold").classList.add("gshim");
 { const tr = D.gold.trend, ch = tr[tr.length - 1][1] - tr[0][1]; $("sGoldS").innerHTML = `22K ${esc(num(D.gold.k[1][1]))} <s-chip title="Change since ${esc(tr[0][0])}">${ch < 0 ? "▼" : "▲"} ${esc(num(Math.abs(ch)))} in 2 wks</s-chip>`; }
+goldSpark();
 { const [, v, was] = D.fuel.p[0]; $("sFuelS").innerHTML = `Diesel ${esc(num(D.fuel.p[3][1]))} <s-chip>${v < was ? "▼" : "▲"} ${esc(num(Math.abs(v - was)))} vs ${esc(new Date(new Date(D.fuel.month + " 1").setMonth(new Date(D.fuel.month + " 1").getMonth() - 1)).toLocaleDateString("en-GB", { month: "short" }))}</s-chip>`; }
 rollTo($("sFuel"), aed(D.fuel.p[0][1]));
 function tick() {
@@ -826,6 +870,7 @@ function tick() {
     $("today").innerHTML = esc(now.label) + hijriTxt();
     greetUpd(now.h);
     evtUpd();
+    freshUpd();
     $("liveCity").textContent = "Live in " + city[0];
     setSky(cur);
     const n = nextOf(cur);
@@ -927,6 +972,92 @@ function evtUpd() {
   }
   el.hidden = true;
 }
+// ---- Fresh badge, gold trend line, sunrise/sunset, holidays, share image
+var PAGE0 = Date.now();
+function freshUpd() {
+  let t = PAGE0; try { t = lastLoad; } catch (e) {}
+  const m = Math.max(0, Math.round((Date.now() - t) / 6e4)), el = $("fresh");
+  if (el) el.querySelector("b").textContent = m < 1 ? "Updated just now" : "Updated " + m + " min ago";
+}
+function goldSpark() {
+  const g = document.querySelector(".st-g"), vs = D.gold.trend.map(x => x[1]);
+  if (!g || vs.length < 2) return;
+  const mn = Math.min(...vs), mx = Math.max(...vs), W = 120, H = 40;
+  const pts = vs.map((v, i) => [(i * W / (vs.length - 1)).toFixed(1), (H - 4 - (v - mn) / (mx - mn || 1) * (H - 14)).toFixed(1)]);
+  const line = pts.map(p => p.join(",")).join(" L");
+  let s = g.querySelector("s-spark"); if (!s) { s = document.createElement("s-spark"); s.setAttribute("aria-hidden", "true"); g.appendChild(s); }
+  s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="spf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".22"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient></defs><path d="M${line} L${W},${H} L0,${H}Z" fill="url(#spf)"/><path d="M${line}" fill="none" stroke="#fff1c4" stroke-opacity=".5" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function sunRow() {
+  const w = document.querySelector(".st-w"); if (!w || !PT.length) return;
+  const rise = PT[1][1], setM = mins(PT[4][1]) - 3, set = String(Math.floor(setM / 60)).padStart(2, "0") + ":" + String(setM % 60).padStart(2, "0");
+  const h = dubai().h, hi = +WX.days[0][1], beach = h >= 7 && h < 17 && hi >= 23 && hi <= 34 && /clear|partly/i.test(WX.text);
+  let r = w.querySelector(".sunrow"); if (!r) { r = document.createElement("div"); r.className = "sunrow"; w.querySelector("s-sub").after(r); }
+  r.innerHTML = `<span>🌅 Sunrise ${esc(t12(rise))}</span><span>🌇 Sunset ${esc(t12(set))}</span>${beach ? '<span class="beach">🏖️ Beach day</span>' : ""}`;
+}
+function renderHolidays() {
+  const el = $("hol"); if (!el) return;
+  const HOL = [["2027-01-01", "2027-01-03", "1 Jan", "Fri", "New Year's Day", "3-day weekend", "🎆", 0],
+    ["2027-03-09", "2027-03-11", "9–11 Mar", "Tue–Thu", "Eid Al Fitr", "3–4 days off", "🕌", 1],
+    ["2027-05-15", "2027-05-18", "15–18 May", "Sat–Tue", "Arafah Day & Eid Al Adha", "4-day break", "🐑", 1],
+    ["2027-06-06", "2027-06-06", "6 Jun", "Sun", "Islamic New Year", "Weekend holiday", "📿", 1],
+    ["2027-08-14", "2027-08-14", "14 Aug", "Sat", "Prophet's Birthday", "Weekend holiday", "✨", 1],
+    ["2027-12-02", "2027-12-05", "2–3 Dec", "Thu–Fri", "UAE National Day", "4-day weekend", "🇦🇪", 0]];
+  const today = dubai().ymd; let nextDone = false;
+  el.innerHTML = HOL.map(([a, z, d, wd, n, l, ic, m]) => { const past = z < today, nx = !past && !nextDone; if (nx) nextDone = true;
+    return `<div class="${past ? "past" : nx ? "next" : ""}"><span class="ic" aria-hidden="true">${ic}</span><span class="dt">${esc(d)}</span><span class="nm">${esc(n)}</span><small>${esc(wd)} 2027${m ? " · expected" : ""}</small><span class="ln">${esc(l)}</span></div>`; }).join("");
+}
+renderHolidays();
+// Share rates image
+async function rateCard() {
+  try { await document.fonts.ready; } catch (e) {}
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350; const x = c.getContext("2d");
+  const SER = '"Cormorant Garamond", Georgia, serif', SAN = 'Manrope, "Segoe UI", Arial, sans-serif';
+  const bg = x.createLinearGradient(0, 0, 1080, 1350); bg.addColorStop(0, "#07302f"); bg.addColorStop(1, "#020c0e"); x.fillStyle = bg; x.fillRect(0, 0, 1080, 1350);
+  x.strokeStyle = "rgba(212,175,106,.65)"; x.lineWidth = 3; x.strokeRect(36, 36, 1008, 1278);
+  x.fillStyle = "#e8b23a"; x.beginPath(); x.arc(118, 128, 42, 0, 6.283); x.fill();
+  x.strokeStyle = "#073f45"; x.lineWidth = 5.5; x.lineJoin = x.lineCap = "round"; x.beginPath();
+  const L = (p) => p.forEach(([a, b], i) => i ? x.lineTo(76 + a * 2.8, 86 + b * 2.8) : x.moveTo(76 + a * 2.8, 86 + b * 2.8));
+  L([[5, 21], [25, 21]]); L([[8, 21], [8, 15], [11, 15], [11, 21]]); L([[13, 21], [13, 8], [15, 5], [17, 8], [17, 21]]); L([[19, 21], [19, 13], [22, 13], [22, 21]]); x.stroke();
+  x.fillStyle = "#f6ead0"; x.font = `700 74px ${SER}`; x.fillText("UAE", 182, 152); const w1 = x.measureText("UAE ").width; x.fillStyle = "#e8b23a"; x.fillText("Daily", 182 + w1, 152);
+  x.fillStyle = "#cfc7b6"; x.font = `500 32px ${SAN}`;
+  let hj = ""; try { const p = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "Asia/Dubai", day: "numeric", month: "long", year: "numeric" }).formatToParts(new Date()), g = k => p.find(z => z.type === k)?.value; hj = " · " + g("day") + " " + g("month") + " " + (g("year") || "").replace(/\D/g, ""); } catch (e) {}
+  x.fillText(dubai().label + hj, 76, 228);
+  const n = (v, d = 2) => num(v, d), chg = INRCHG !== null && Math.abs(INRCHG) >= 0.005 ? (INRCHG > 0 ? "  ▲" : "  ▼") + n(Math.abs(INRCHG)) : "";
+  const rows = [["Gold 24K / gram", "AED " + n(D.gold.k[0][1]), "#f3dca0", "#e8b23a"], ["Gold 22K / gram", "AED " + n(D.gold.k[1][1]), "#f3dca0", "#e8b23a"],
+    ["1 AED → Indian rupee", "₹" + n(FX.perAED.INR) + chg, "#9be8c2", "#2fbf7a"], ["1 AED → Pakistani rupee", "Rs " + n(FX.perAED.PKR), "#9be8c2", "#2fbf7a"],
+    ["1 AED → Philippine peso", "₱" + n(FX.perAED.PHP), "#9be8c2", "#2fbf7a"], ["Super 98 petrol / litre", "AED " + n(D.fuel.p[0][1]), "#ffc08f", "#e07b3a"],
+    [city[0] + " weather", WX.now + "°C · " + WX.text, "#bfe9fb", "#3d93b3"]];
+  x.fillStyle = "#9d978a"; x.font = `600 26px ${SAN}`; x.textAlign = "right"; x.fillText("uaedaily.netlify.app", 1004, 140); x.textAlign = "left";
+  rows.forEach(([l, v, col, bar], i) => { const y = 286 + i * 106;
+    x.fillStyle = "rgba(255,255,255,.055)"; x.beginPath(); x.roundRect ? x.roundRect(76, y, 928, 92, 20) : x.rect(76, y, 928, 92); x.fill();
+    x.fillStyle = bar; x.fillRect(76, y + 18, 6, 56);
+    x.fillStyle = "#e8e1d0"; x.font = `500 34px ${SAN}`; x.textAlign = "left"; x.fillText(l, 110, y + 58);
+    x.fillStyle = col; x.font = `800 40px ${SAN}`; x.textAlign = "right"; x.fillText(v, 976, y + 60); x.textAlign = "left"; });
+  const py = 286 + rows.length * 106 + 14; x.fillStyle = "#d6d0ff"; x.font = `700 30px ${SAN}`; x.fillText("Prayer times · " + city[0], 76, py + 20);
+  const five = PT.filter(([nm]) => nm !== "Sunrise"); five.forEach(([nm, t], i) => { const cx = 76 + i * 189;
+    x.fillStyle = "rgba(214,208,255,.08)"; x.beginPath(); x.roundRect ? x.roundRect(cx, py + 40, 172, 92, 16) : x.rect(cx, py + 40, 172, 92); x.fill();
+    x.fillStyle = "#b9b3e0"; x.font = `600 24px ${SAN}`; x.textAlign = "center"; x.fillText(nm, cx + 86, py + 76); x.fillStyle = "#fff"; x.font = `800 30px ${SAN}`; x.fillText(t12(t), cx + 86, py + 116); x.textAlign = "left"; });
+  const ev = ($("evt") && !$("evt").hidden) ? $("evt").textContent.replace(/\s+/g, " ").replace(/\(expected\)/, "").trim() : "";
+  x.fillStyle = "#e8b23a"; x.font = `700 34px ${SAN}`; x.textAlign = "center"; if (ev) x.fillText(ev.length > 52 ? ev.slice(0, 51) + "…" : ev, 540, 1262); x.textAlign = "left";
+  return c;
+}
+function shareSummary() {
+  return `UAE Daily · ${dubai().label}\nGold 24K: AED ${num(D.gold.k[0][1])} · 22K: AED ${num(D.gold.k[1][1])}\n1 AED = ₹${num(FX.perAED.INR)} · Rs ${num(FX.perAED.PKR)} · ₱${num(FX.perAED.PHP)}\nSuper 98: AED ${num(D.fuel.p[0][1])}/litre\nMore: https://uaedaily.netlify.app/`;
+}
+$("waBtn").addEventListener("click", async e => {
+  e.preventDefault();
+  const m = document.createElement("div"); m.className = "wam"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Today's rates image");
+  m.innerHTML = `<div class="box"><button class="cls" aria-label="Close">×</button><img alt="Today's UAE rates as an image"><div class="row"><button class="p" data-a="share">Share image</button><a data-a="wa" target="_blank" rel="noopener">WhatsApp text</a><a data-a="dl">Download</a></div><small>Share the picture to WhatsApp, Instagram or any app</small></div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove(); m.querySelector(".cls").onclick = close; m.addEventListener("click", ev => { if (ev.target === m) close(); });
+  m.querySelector('[data-a="wa"]').href = "https://wa.me/?text=" + encodeURIComponent(shareSummary());
+  const c = await rateCard(); const blob = await new Promise(r => c.toBlob(r, "image/png")); const url = URL.createObjectURL(blob);
+  m.querySelector("img").src = url; const dl = m.querySelector('[data-a="dl"]'); dl.href = url; dl.download = "UAE-Daily-" + dubai().ymd + ".png";
+  const file = new File([blob], "UAE-Daily-" + dubai().ymd + ".png", { type: "image/png" }), sb = m.querySelector('[data-a="share"]');
+  if (navigator.canShare && navigator.canShare({ files: [file] })) sb.onclick = () => navigator.share({ files: [file], text: "Today in the UAE · https://uaedaily.netlify.app/" }).catch(() => {});
+  else { sb.remove(); dl.classList.add("p"); }
+});
 loadInrChange();
 renderFx();
 
@@ -1066,6 +1197,7 @@ function renderWeather() {
   $("sWxL").textContent = "Weather in " + WX.city;
   rollTo($("sWx"), WX.now + "°C");
   $("sWxS").innerHTML = `${esc(WX.text)} <s-chip>High ${esc(WX.days[0][1])}° · Low ${esc(WX.days[0][2])}°</s-chip>`;
+  sunRow();
   $("wxNow").innerHTML = `<div><span style="font-weight:700">Now</span><br><strong>${esc(WX.now)}°</strong><p>${esc(WX.text)} · high ${esc(WX.days[0][1])}°, low ${esc(WX.days[0][2])}°</p></div>${icon(WX.text)}`;
   const lo = Math.min(...WX.days.map(d => d[2])), hi = Math.max(...WX.days.map(d => d[1]));
   $("days").innerHTML = WX.days.map(([d, h, l, c], i) => `<div class="d"><span>${i ? esc(d) : "Today"}</span>${icon(c)}<small>${esc(l)}°</small><div class="rng"><i style="left:${((l - lo) / (hi - lo || 1) * 100).toFixed(0)}%;right:${(100 - (h - lo) / (hi - lo || 1) * 100).toFixed(0)}%"></i></div><b>${esc(h)}°</b></div>`).join("");
@@ -1252,5 +1384,37 @@ if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es =
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+{
+// Install as an app: service worker + home-screen banner
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let gone = 0; try { gone = +localStorage.getItem("uaedaily.installX") || 0; } catch (e) {}
+const ok = !standalone && Date.now() - gone > 14 * 864e5;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
+const logo = '<span class="lg" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#e8b23a"/><path d="M5 21h20M8 21v-6h3v6M13 21V8l2-3 2 3v13M19 21v-8h3v8" stroke="#073f45" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></span>';
+function banner(sub, go) {
+  const d = document.createElement("div"); d.className = "inst"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Add UAE Daily to your home screen");
+  d.innerHTML = logo + `<span class="tx"><b>Add UAE Daily to your home screen</b><small>${sub}</small></span>${go ? '<button class="go">Install</button>' : ""}<button class="x" aria-label="Not now">×</button>`;
+  document.body.appendChild(d); document.body.classList.add("has-inst");
+  const shut = () => { d.remove(); document.body.classList.remove("has-inst"); };
+  d.querySelector(".x").onclick = () => { shut(); try { localStorage.setItem("uaedaily.installX", Date.now()); } catch (e) {} };
+  if (go) d.querySelector(".go").onclick = () => { shut(); go(); };
+}
+let dp = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); dp = e; if (ok) setTimeout(() => banner("Gold, rupee and prayer times in one tap", async () => { dp.prompt(); try { await dp.userChoice; } catch (e) {} dp = null; }), 5000); });
+if (ok && ios) setTimeout(() => banner('Tap <b>Share</b> then <b>Add to Home Screen</b>', null), 5000);
+}
+</script>
+<style>
+.inst{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 12px;border-radius:18px;background:rgba(6,25,27,.97);border:1px solid rgba(212,175,106,.55);box-shadow:0 20px 50px -10px rgba(0,0,0,.7);color:#f6ead0;width:min(540px,calc(100% - 24px));animation:instUp .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes instUp{from{transform:translate(-50%,30px);opacity:0}}
+.inst .lg{width:44px;height:44px;border-radius:12px;flex:none;background:#0d3a3e;display:grid;place-items:center}
+.inst .tx b{display:block;font-size:15px}.inst small{color:#cbbd9c;font-size:12.5px}
+.inst .go{margin-left:auto;padding:9px 18px;border-radius:999px;background:var(--goldg,#d4af6a);color:#1b1407;font-weight:800;font-size:14px;border:0;cursor:pointer;font-family:inherit}
+.inst .x{background:none;border:0;color:#cbbd9c;font-size:22px;padding:0 6px;cursor:pointer;margin-left:auto}
+.inst .go + .x{margin-left:0}
+body.has-inst .fab{display:none!important}
+</style>
 </body>
 </html>
