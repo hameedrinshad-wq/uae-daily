@@ -644,6 +644,20 @@ s-streak.b{top:58%;background:linear-gradient(270deg,transparent,#ff3b2f,#ffd1c4
 s-wave{position:absolute;left:0;right:0;bottom:0;height:24px;z-index:-1;overflow:hidden}
 s-wave svg{width:200%;height:100%;display:block;animation:wave 5s linear infinite}
 @keyframes wave{to{transform:translateX(-50%)}}
+.st-w{grid-column:1/-1;--glow:rgba(125,205,240,.55);border-color:rgba(125,205,240,.55)!important}
+.st-w s-bg{background:linear-gradient(115deg,#0b2f44 0%,#165a78 50%,#3d93b3 100%)}
+.st-w s-ov{background:linear-gradient(105deg,rgba(3,20,30,.88) 0%,rgba(3,20,30,.5) 60%,rgba(3,20,30,.12))}
+.st-w>span{color:#bfe6f5!important}
+.st-w s-sub{color:#d6f1fb;justify-content:flex-start}
+.st-w .si{border-color:rgba(160,220,245,.6)!important}.st-w .si svg{stroke:#bfe9fb!important}
+s-sunw,s-cld{display:block;position:absolute;z-index:-1;pointer-events:none}
+s-sunw{right:64px;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;background:radial-gradient(circle,#fff6d0 0 28%,#ffd36e 52%,rgba(255,200,80,0) 72%);animation:sunp 4s ease-in-out infinite}
+@keyframes sunp{50%{transform:scale(1.15);opacity:.8}}
+s-cld{width:70px;height:22px;border-radius:22px;background:#fff;opacity:.2;top:24%;animation:cld 16s linear infinite}
+s-cld::before{content:"";position:absolute;width:30px;height:30px;border-radius:50%;background:#fff;left:12px;top:-14px}
+s-cld.b{top:62%;width:52px;height:16px;opacity:.13;animation-duration:22s;animation-delay:-9s}
+s-cld.b::before{width:22px;height:22px;top:-10px}
+@keyframes cld{from{left:-90px}to{left:110%}}
 @media (prefers-reduced-motion:reduce){#fx,.cur-dot,.cur-ring{display:none}}
 /* Speed: no live blur, pause motion that is off screen, lighter effects on phones */
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -763,7 +777,8 @@ const ICON = {
   sGold: '<path d="M3 18h18l-3-6H6z"/><path d="M7 12l2-5h6l2 5"/>',
   sInr: '<circle cx="12" cy="12" r="9"/><path d="M8 9h8M8 12h8M11 9c3 0 3 6-1 6l4 3"/>',
   sPr: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
-  sFuel: '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M7 8h6M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/>'
+  sFuel: '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M7 8h6M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+  sWx: '<circle cx="9" cy="9" r="3.5"/><path d="M9 2.5v1.5M2.5 9H4M4.4 4.4l1 1M13.6 4.4l-1 1"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5 1.5A2.8 2.8 0 0 0 8 20z"/>'
 };
 // ---- Hero + clock
 let lastMin = -1;
@@ -774,10 +789,11 @@ const DECOR = {
   xf: `<s-flags aria-hidden="true"><svg class="fl" viewBox="0 0 22 22">${'<clipPath id="cfa"><circle cx="11" cy="11" r="11"/></clipPath><g clip-path="url(#cfa)"><rect width="7" height="22" fill="#c8102e"/><rect x="7" width="15" height="7.4" fill="#00732f"/><rect x="7" y="7.4" width="15" height="7.3" fill="#fff"/><rect x="7" y="14.7" width="15" height="7.3" fill="#000"/></g>'}</svg><svg class="ar" width="30" height="14" viewBox="0 0 30 14"><path d="M2 7H24" stroke="#9be8c2" stroke-width="2" fill="none"/><path d="M21 3l5 4-5 4" stroke="#9be8c2" stroke-width="2" fill="none" stroke-dasharray="none" style="animation:none"/><circle class="coin" cx="4" cy="7" r="3" fill="#ffd36e"/></svg><svg class="fl" viewBox="0 0 22 22">${'<clipPath id="cfi"><circle cx="11" cy="11" r="11"/></clipPath><g clip-path="url(#cfi)"><rect width="22" height="7.4" fill="#ff9933"/><rect y="7.4" width="22" height="7.3" fill="#fff"/><rect y="14.7" width="22" height="7.3" fill="#138808"/><circle cx="11" cy="11" r="2.6" fill="none" stroke="#000080" stroke-width=".9"/></g>'}</svg></s-flags>`,
   x: "",
   p: [[48, 14, 0], [66, 30, .9], [84, 12, 1.6], [92, 40, .4], [58, 52, 2.1], [76, 62, 1.2]].map(([l, t, d]) => `<s-star style="left:${l}%;top:${t}%;animation-delay:${d}s"></s-star>`).join(""),
-  f: `<s-streak class="a"></s-streak><s-streak class="b"></s-streak><s-wave><svg viewBox="0 0 400 30" preserveAspectRatio="none"><defs><linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb14a" stop-opacity=".55"/><stop offset="1" stop-color="#c2410c" stop-opacity=".2"/></linearGradient></defs><path d="${wavePath}" fill="url(#fw)"/></svg></s-wave>`
+  f: `<s-streak class="a"></s-streak><s-streak class="b"></s-streak><s-wave><svg viewBox="0 0 400 30" preserveAspectRatio="none"><defs><linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb14a" stop-opacity=".55"/><stop offset="1" stop-color="#c2410c" stop-opacity=".2"/></linearGradient></defs><path d="${wavePath}" fill="url(#fw)"/></svg></s-wave>`,
+  w: `<s-sunw></s-sunw><s-cld></s-cld><s-cld class="b"></s-cld>`
 };
 $("stats").innerHTML = [
-  ["#gold", "Gold 24K / gram", "sGold", "g"], ["#rates", "1 AED to Indian rupee", "sInr", "x"], ["#prayer", "Next prayer", "sPr", "p"], ["#fuel", "Super 98 / litre", "sFuel", "f"]
+  ["#gold", "Gold 24K / gram", "sGold", "g"], ["#rates", "1 AED to Indian rupee", "sInr", "x"], ["#prayer", "Next prayer", "sPr", "p"], ["#fuel", "Super 98 / litre", "sFuel", "f"], ["#weather", "Weather in Dubai", "sWx", "w"]
 ].map(([h, l, id, k]) => `<a href="${h}" class="st st-${k}"><s-bg aria-hidden="true"></s-bg><s-ov aria-hidden="true"></s-ov>${DECOR[k]}<i class="si" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[id]}</svg></i><span id="${id}L">${esc(l)}</span><strong id="${id}"></strong><s-sub><s-t id="${id}S"></s-t>${k === "x" ? DECOR.xf : ""}</s-sub>${k === "p" ? `<s-bar aria-hidden="true"><s-fill id="sPrBar" style="width:0"></s-fill></s-bar>` : ""}<s-go aria-hidden="true">→</s-go></a>`).join("");
 $("sGold").textContent = aed(g24); $("sGold").classList.add("gshim");
 { const tr = D.gold.trend, ch = tr[tr.length - 1][1] - tr[0][1]; $("sGoldS").innerHTML = `22K ${esc(num(D.gold.k[1][1]))} <s-chip title="Change since ${esc(tr[0][0])}">${ch < 0 ? "▼" : "▲"} ${esc(num(Math.abs(ch)))} in 2 wks</s-chip>`; }
@@ -980,6 +996,9 @@ let WX = { ...D.weather, live: false };
 function renderWeather() {
   $("wxTitle").textContent = WX.city + " weather";
   $("wxAsOf").textContent = WX.asOf + ", in °C";
+  $("sWxL").textContent = "Weather in " + WX.city;
+  rollTo($("sWx"), WX.now + "°C");
+  $("sWxS").innerHTML = `${esc(WX.text)} <s-chip>High ${esc(WX.days[0][1])}° · Low ${esc(WX.days[0][2])}°</s-chip>`;
   $("wxNow").innerHTML = `<div><span style="font-weight:700">Now</span><br><strong>${esc(WX.now)}°</strong><p>${esc(WX.text)} · high ${esc(WX.days[0][1])}°, low ${esc(WX.days[0][2])}°</p></div>${icon(WX.text)}`;
   const lo = Math.min(...WX.days.map(d => d[2])), hi = Math.max(...WX.days.map(d => d[1]));
   $("days").innerHTML = WX.days.map(([d, h, l, c], i) => `<div class="d"><span>${i ? esc(d) : "Today"}</span>${icon(c)}<small>${esc(l)}°</small><div class="rng"><i style="left:${((l - lo) / (hi - lo || 1) * 100).toFixed(0)}%;right:${(100 - (h - lo) / (hi - lo || 1) * 100).toFixed(0)}%"></i></div><b>${esc(h)}°</b></div>`).join("");
