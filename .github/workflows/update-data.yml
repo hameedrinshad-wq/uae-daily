@@ -2,12 +2,15 @@ name: Update UAE Daily figures
 
 on:
   schedule:
-    # 10:17 AM, 2:17 PM and 7:17 PM Dubai time (UTC+4)
-    - cron: "17 6,10,15 * * *"
+    # Dubai time (UTC+4): 6:47 AM so rates are fresh by 7 AM, then hourly checks until 10:17 AM
+    # to catch the day's first gold rate, then 2:17 PM and 7:17 PM. Nothing is saved if nothing changed.
+    - cron: "47 2 * * *"
+    - cron: "17 3,4,5,6,10,15 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: update-data
@@ -24,12 +27,17 @@ jobs:
           node-version: "22"
       - name: Refresh saved figures
         run: node scripts/update-data.mjs
+      - name: Build topic pages and sitemap
+        run: node scripts/build-pages.mjs
       - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet; then echo "Nothing changed"; exit 0; fi
+          if [ -z "$(git status --porcelain)" ]; then echo "Nothing changed"; exit 0; fi
           git config user.name "UAE Daily bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add -A
           git commit -m "Data update $(TZ=Asia/Dubai date '+%-d %b %Y %H:%M')"
           git pull --rebase origin main
           git push origin main
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request skipped"
