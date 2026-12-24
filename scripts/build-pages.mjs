@@ -1,0 +1,304 @@
+// UAE Daily: builds the topic pages (gold, currencies, petrol, prayer times, holidays, Ramadan)
+// from the saved figures in index.html, plus sitemap.xml. Runs on GitHub Actions after update-data.mjs.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+
+const SITE = "https://uaedaily.net";
+const TZ = "Asia/Dubai";
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// ---- today in Dubai
+const now = new Date();
+const part = o => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o }).format(now);
+const Y = +part({ year: "numeric" }), M = MONTHS.indexOf(part({ month: "long" })) + 1, Dd = +part({ day: "numeric" });
+const ymd = `${Y}-${String(M).padStart(2, "0")}-${String(Dd).padStart(2, "0")}`;
+const todayLong = `${part({ weekday: "long" })}, ${Dd} ${MONTHS[M - 1]} ${Y}`;
+const todayShort = `${Dd} ${MONTHS[M - 1].slice(0, 3)} ${Y}`;
+
+// ---- saved figures from index.html
+const html = readFileSync("index.html", "utf8");
+const s = html.indexOf("const D = {"), e = html.indexOf("\n};", s) + 3;
+const D = new Function("return " + html.slice(s + "const D = ".length, e - 1))();
+
+// ---- currency rates (live from open.er-api.com, falling back to the saved ones)
+const CUR = {
+  INR: ["Indian rupee", "₹", "India", "🇮🇳"], PKR: ["Pakistani rupee", "Rs ", "Pakistan", "🇵🇰"], PHP: ["Philippine peso", "₱", "the Philippines", "🇵🇭"],
+  BDT: ["Bangladeshi taka", "Tk ", "Bangladesh", "🇧🇩"], NPR: ["Nepalese rupee", "Rs ", "Nepal", "🇳🇵"], LKR: ["Sri Lankan rupee", "Rs ", "Sri Lanka", "🇱🇰"],
+  EGP: ["Egyptian pound", "E£", "Egypt", "🇪🇬"]
+};
+let FX = { ...D.fx.perAED }, fxAsOf = D.fx.asOf.replace(/^Rates as of /, "").split(",")[0];
+try {
+  const r = await fetch("https://open.er-api.com/v6/latest/AED", { signal: AbortSignal.timeout(20000) });
+  const j = await r.json();
+  if (j.result === "success") {
+    const ok = Object.keys(CUR).every(c => j.rates[c] > 0) && (!D.fx.perAED.INR || Math.abs(j.rates.INR - D.fx.perAED.INR) / D.fx.perAED.INR < 0.03);
+    if (ok) {
+      for (const c of Object.keys(CUR)) FX[c] = j.rates[c];
+      const t = new Date(j.time_last_update_unix * 1000), p = o => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o }).format(t);
+      fxAsOf = `${+p({ day: "numeric" })} ${p({ month: "short" })} ${p({ year: "numeric" })}`;
+    }
+  }
+} catch (err) { console.log("fx: " + err.message); }
+
+// ---- prayer times (same UAE method and adjustments as the main page)
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+function julian(y, m, d) { if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
+function sun(jd) {
+  const D = jd - 2451545.0, g = (357.529 + 0.98560028 * D) % 360, q = (280.459 + 0.98564736 * D) % 360;
+  const L = (q + 1.915 * Math.sin(rad(g)) + 0.020 * Math.sin(rad(2 * g))) % 360, ee = 23.439 - 0.00000036 * D;
+  let RA = deg(Math.atan2(Math.cos(rad(ee)) * Math.sin(rad(L)), Math.cos(rad(L)))) / 15; RA = (RA + 24) % 24;
+  let eqt = q / 15 - RA; if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
+  return { decl: deg(Math.asin(Math.sin(rad(ee)) * Math.sin(rad(L)))), eqt };
+}
+const ADJ = { Fajr: -1, Sunrise: -4, Dhuhr: 3, Asr: 1, Maghrib: 3, Isha: 0 };
+function prayerTimes(y, m, d, lat, lng, tz = 4) {
+  const jd = julian(y, m, d) - lng / (15 * 24);
+  const mid = t => 12 - sun(jd + t).eqt;
+  const ang = (a, t, ccw) => { const s = sun(jd + t); const v = (-Math.sin(rad(a)) - Math.sin(rad(s.decl)) * Math.sin(rad(lat))) / (Math.cos(rad(s.decl)) * Math.cos(rad(lat))); const T = deg(Math.acos(Math.max(-1, Math.min(1, v)))) / 15; return mid(t) + (ccw ? -T : T); };
+  const asr = t => { const s = sun(jd + t); const a = -deg(Math.atan(1 / (1 + Math.tan(rad(Math.abs(lat - s.decl)))))); return ang(a, t, false); };
+  let t = { Fajr: 5, Sunrise: 6, Dhuhr: 12, Asr: 13, Maghrib: 18, Isha: 18 };
+  for (let k = 0; k < 2; k++) { const f = {}; for (const n in t) f[n] = t[n] / 24; t = { Fajr: ang(18.2, f.Fajr, true), Sunrise: ang(0.833, f.Sunrise, true), Dhuhr: mid(f.Dhuhr), Asr: asr(f.Asr), Maghrib: ang(0.833, f.Maghrib, false), Isha: ang(18.2, f.Isha, false) }; }
+  return Object.keys(ADJ).map(n => { const mm = Math.round((t[n] + tz - lng / 15) * 60) + ADJ[n]; return [n, String(Math.floor(mm / 60)).padStart(2, "0") + ":" + String(mm % 60).padStart(2, "0")]; });
+}
+const t12 = s => { let [h, m] = s.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${String(m).padStart(2, "0")} ${ap}`; };
+const CITIES = [["Dubai", 25.2048, 55.2708], ["Abu Dhabi", 24.4539, 54.3773], ["Sharjah", 25.3463, 55.4209], ["Ajman", 25.4052, 55.5136], ["Umm Al Quwain", 25.5647, 55.5552], ["Ras Al Khaimah", 25.8007, 55.9762], ["Fujairah", 25.1288, 56.3265], ["Al Ain", 24.2075, 55.7447]];
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const dayAfter = (i) => { const dt = new Date(Date.UTC(Y, M - 1, Dd + i)); return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), lab: dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) }; };
+
+// ---- helpers
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (n, d = 2) => Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const PAGES = [];
+
+const NAV = [["/gold-rate-dubai/", "Gold rate"], ["/aed-to-inr/", "AED to INR"], ["/prayer-times-dubai/", "Prayer times"], ["/petrol-price-uae/", "Petrol price"], ["/uae-public-holidays-2027/", "Holidays 2027"], ["/ramadan-2027-uae/", "Ramadan 2027"]];
+
+function page({ path, title, desc, h1, lede, body, faq = [], updated = todayShort }) {
+  const url = SITE + path;
+  const ld = [{ "@context": "https://schema.org", "@type": "WebPage", name: title, description: desc, url, dateModified: ymd, isPartOf: { "@type": "WebSite", name: "UAE Daily", url: SITE + "/" } },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "UAE Daily", item: SITE + "/" }, { "@type": "ListItem", position: 2, name: h1, item: url }] }];
+  if (faq.length) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+  const out = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta name="theme-color" content="#041214">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/img/hero-night-1600.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/icon-192.png">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<style>
+:root{--bg:#041214;--card:#0b2023;--ink:#ece6da;--mut:#a9b5b1;--gold:#d4af6a;--line:rgba(212,175,106,.26)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--gold)}
+header{border-bottom:1px solid var(--line);background:#030e10}
+.top{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px 18px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;color:#fff;text-decoration:none}.logo b{color:var(--gold)}
+.top nav{display:flex;gap:14px;overflow-x:auto;font-size:14px;flex:1}
+.top nav a{color:#cfd8d4;text-decoration:none;white-space:nowrap}.top nav a:hover{color:var(--gold)}
+main{max-width:980px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;margin:8px 0 10px}
+h2{font-size:22px;margin:34px 0 12px;color:var(--gold)}
+.lede{font-size:18px;color:var(--mut);margin:0 0 18px}
+.upd{display:inline-block;font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.big div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.big span{display:block;font-size:13px;color:var(--mut)}.big strong{display:block;font-size:26px;color:#fff;margin-top:4px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-variant-numeric:tabular-nums}
+@media(max-width:600px){th,td{padding:8px 10px;font-size:14px;white-space:nowrap}}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}th{color:var(--gold);font-size:14px;font-weight:700}
+tr.today td{background:rgba(212,175,106,.12);font-weight:700}
+.note{font-size:14px;color:var(--mut)}
+.cta{display:inline-block;margin-top:22px;background:var(--gold);color:#041214;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:999px}
+.faq h3{font-size:17px;margin:18px 0 4px;color:#fff}.faq p{margin:0;color:var(--mut)}
+.more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.more a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;font-size:14px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;text-align:center;padding:22px 18px}
+</style>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+</head>
+<body>
+<header><div class="top"><a class="logo" href="/">UAE <b>Daily</b></a><nav>${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav></div></header>
+<main>
+<span class="upd">Updated ${esc(updated)}</span>
+<h1>${esc(h1)}</h1>
+<p class="lede">${lede}</p>
+${body.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, "</table></div>")}
+${faq.length ? `<h2>Questions people ask</h2><div class="faq">${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</div>` : ""}
+<a class="cta" href="/">Open UAE Daily: all rates, prayer times and weather</a>
+<h2>More from UAE Daily</h2>
+<div class="more">${MORE()}</div>
+</main>
+<footer>UAE Daily is a free information site for people living in the UAE. Figures are for reference only; check with your exchange house, jeweller, mosque or the relevant authority before acting on them.</footer>
+<script data-goatcounter="https://uaedaily.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
+`;
+  const dir = path.replace(/^\/|\/$/g, "");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(dir + "/index.html", out);
+  PAGES.push(path);
+}
+const MORE = () => [...Object.keys(CUR).map(c => [`/aed-to-${c.toLowerCase()}/`, `AED to ${c}`]), ...CITIES.map(c => [`/prayer-times-${slug(c[0])}/`, `Prayer times ${c[0]}`]), ["/gold-rate-dubai/", "Gold rate Dubai"], ["/petrol-price-uae/", "Petrol price UAE"], ["/uae-public-holidays-2027/", "UAE holidays 2027"], ["/ramadan-2027-uae/", "Ramadan 2027"]].map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join("");
+
+// ================= GOLD =================
+{
+  const k = D.gold.k, d = D.gold.asOf.replace(/,.*$/, "");
+  const tr = D.gold.trend, first = tr[0][1], last = tr[tr.length - 1][1], ch = last - first;
+  page({
+    path: "/gold-rate-dubai/",
+    title: `Gold Rate in Dubai Today (${d}): 24K AED ${num(k[0][1])} per gram | UAE Daily`,
+    desc: `Today's gold rate in Dubai: 24K AED ${num(k[0][1])}, 22K AED ${num(k[1][1])}, 21K AED ${num(k[2][1])} and 18K AED ${num(k[3][1])} per gram, with the last 7 days.`,
+    h1: "Gold rate in Dubai today",
+    updated: D.gold.asOf,
+    lede: `24K gold is <strong>AED ${num(k[0][1])}</strong> per gram and 22K is <strong>AED ${num(k[1][1])}</strong> per gram in Dubai (${esc(D.gold.asOf)}).`,
+    body: `<div class="big">${k.map(([n, v]) => `<div><span>${n} gold, 1 gram</span><strong>AED ${num(v)}</strong></div>`).join("")}</div>
+<h2>Price for common weights</h2>
+<table><tr><th>Weight</th>${k.map(([n]) => `<th>${n}</th>`).join("")}</tr>${[1, 4, 8, 10, 20, 50, 100].map(g => `<tr><td>${g} g</td>${k.map(([, v]) => `<td>AED ${num(v * g, 0)}</td>`).join("")}</tr>`).join("")}<tr><td>1 tola (11.66 g)</td>${k.map(([, v]) => `<td>AED ${num(v * 11.6638, 0)}</td>`).join("")}</tr></table>
+<h2>24K gold in the last 7 days</h2>
+<table><tr><th>Day</th><th>24K per gram</th></tr>${tr.slice().reverse().map(([dd, v], i) => `<tr${i === 0 ? ' class="today"' : ""}><td>${esc(dd)}</td><td>AED ${num(v)}</td></tr>`).join("")}</table>
+<p class="note">Over these days 24K gold ${ch > 0 ? "rose" : ch < 0 ? "fell" : "stayed at the same price"}${ch ? ` by AED ${num(Math.abs(ch))} per gram` : ""}. Rates are the Dubai Jewellery Group's suggested retail prices and change during the day.</p>`,
+    faq: [["What is the 24K gold rate in Dubai today?", `24K gold is AED ${num(k[0][1])} per gram in Dubai (${D.gold.asOf}).`],
+      ["What is the 22K gold rate in Dubai today?", `22K gold is AED ${num(k[1][1])} per gram in Dubai (${D.gold.asOf}).`],
+      ["Does the gold rate include VAT and making charges?", "No. The rate is for the gold only. Jewellers add making charges, and 5% VAT applies to jewellery. Tourists can claim back VAT on eligible purchases."],
+      ["When does the Dubai gold rate change?", "The Dubai Jewellery Group publishes rates several times a day, following world gold prices. UAE Daily checks for new rates several times a day, starting before 7 AM."]]
+  });
+}
+
+// ================= CURRENCIES =================
+for (const [c, [name, sym, country, flag]] of Object.entries(CUR)) {
+  const r = FX[c]; if (!(r > 0)) continue;
+  const amounts = [1, 10, 50, 100, 500, 1000, 2000, 5000, 10000];
+  const back = [100, 1000, 5000, 10000, 50000, 100000].map(n => n * (c === "INR" || c === "PKR" || c === "LKR" || c === "NPR" || c === "BDT" ? 1 : 0.1));
+  const others = Object.keys(CUR).filter(x => x !== c);
+  page({
+    path: `/aed-to-${c.toLowerCase()}/`,
+    title: `AED to ${c} Today (${fxAsOf}): 1 Dirham = ${sym.trim()} ${num(r)} | UAE Daily`,
+    desc: `1 UAE dirham = ${num(r)} ${name}s today. Convert AED to ${c} for 100, 1,000 and 10,000 dirhams, and ${c} back to AED, at the mid-market rate.`,
+    h1: `AED to ${c}: dirham to ${name} today`,
+    updated: fxAsOf,
+    lede: `${flag} <strong>1 AED = ${esc(sym)}${num(r)}</strong> and <strong>1,000 AED = ${esc(sym)}${num(r * 1000, 0)}</strong> at today's mid-market rate (${esc(fxAsOf)}).`,
+    body: `<div class="big"><div><span>1 AED</span><strong>${esc(sym)}${num(r)}</strong></div><div><span>1,000 AED</span><strong>${esc(sym)}${num(r * 1000, 0)}</strong></div><div><span>1 ${c}</span><strong>AED ${num(1 / r, 4)}</strong></div></div>
+<h2>UAE dirham to ${esc(name)}</h2>
+<table><tr><th>AED</th><th>${c}</th></tr>${amounts.map(a => `<tr><td>AED ${num(a, 0)}</td><td>${esc(sym)}${num(a * r, a < 100 ? 2 : 0)}</td></tr>`).join("")}</table>
+<h2>${esc(name)} to UAE dirham</h2>
+<table><tr><th>${c}</th><th>AED</th></tr>${back.map(a => `<tr><td>${esc(sym)}${num(a, 0)}</td><td>AED ${num(a / r)}</td></tr>`).join("")}</table>
+<p class="note">This is the mid-market rate, the one banks use between themselves. Exchange houses and apps in the UAE give a slightly lower rate and may add a fee, so compare the final amount ${esc(country === "the Philippines" ? "your family in the Philippines" : "your family in " + country)} will receive before sending.</p>
+<h2>Other currencies from AED</h2>
+<div class="more">${others.map(x => `<a href="/aed-to-${x.toLowerCase()}/">1 AED = ${esc(CUR[x][1])}${num(FX[x])} ${x}</a>`).join("")}</div>`,
+    faq: [[`What is 1 AED in ${c} today?`, `1 UAE dirham is ${num(r)} ${name}s at today's mid-market rate (${fxAsOf}).`],
+      [`How much is 1,000 AED in ${c}?`, `1,000 dirhams is about ${sym.trim()} ${num(r * 1000, 0)} at the mid-market rate. Exchange houses usually give a little less.`],
+      ["Why is my exchange house rate different?", "Exchange houses add a margin to the mid-market rate and sometimes a fixed fee. Compare the total your family receives, not just the rate."]]
+  });
+}
+
+// ================= PETROL =================
+{
+  const f = D.fuel, p = f.p, mon = f.month;
+  page({
+    path: "/petrol-price-uae/",
+    title: `UAE Petrol Price ${mon}: Super 98 AED ${num(p[0][1])}, Special 95 AED ${num(p[1][1])} | UAE Daily`,
+    desc: `UAE fuel prices for ${mon}: Super 98 AED ${num(p[0][1])}, Special 95 AED ${num(p[1][1])}, E-Plus 91 AED ${num(p[2][1])} and diesel AED ${num(p[3][1])} per litre.`,
+    h1: `UAE petrol and diesel prices, ${mon}`,
+    updated: mon,
+    lede: `Super 98 costs <strong>AED ${num(p[0][1])}</strong> a litre and Special 95 costs <strong>AED ${num(p[1][1])}</strong> a litre in ${esc(mon)}. ${esc(f.next)}.`,
+    body: `<div class="big">${p.map(([n, v]) => `<div><span>${esc(n)}, per litre</span><strong>AED ${num(v)}</strong></div>`).join("")}</div>
+<h2>Change from last month</h2>
+<table><tr><th>Fuel</th><th>${esc(mon)}</th><th>Last month</th><th>Change</th></tr>${p.map(([n, v, was]) => { const d = v - was; return `<tr><td>${esc(n)}</td><td>AED ${num(v)}</td><td>AED ${num(was)}</td><td>${d > 0 ? "▲" : d < 0 ? "▼" : "="} ${num(Math.abs(d))}</td></tr>`; }).join("")}</table>
+<h2>Cost to fill up</h2>
+<table><tr><th>Tank</th>${p.slice(0, 3).map(([n]) => `<th>${esc(n)}</th>`).join("")}</tr>${[40, 50, 60, 70].map(l => `<tr><td>${l} litres</td>${p.slice(0, 3).map(([, v]) => `<td>AED ${num(v * l)}</td>`).join("")}</tr>`).join("")}</table>
+<p class="note">Prices are set by the UAE Fuel Price Committee and apply from the 1st of each month.</p>`,
+    faq: [[`What is the petrol price in UAE in ${mon}?`, `Super 98 is AED ${num(p[0][1])}, Special 95 is AED ${num(p[1][1])} and E-Plus 91 is AED ${num(p[2][1])} per litre in ${mon}.`],
+      [`What is the diesel price in UAE in ${mon}?`, `Diesel is AED ${num(p[3][1])} per litre in ${mon}.`],
+      ["When are new UAE petrol prices announced?", "The UAE Fuel Price Committee announces the next month's prices on the last days of each month. They apply from the 1st."]]
+  });
+}
+
+// ================= PRAYER TIMES =================
+for (const [cname, lat, lng] of CITIES) {
+  const T = prayerTimes(Y, M, Dd, lat, lng), tt = Object.fromEntries(T);
+  const week = Array.from({ length: 7 }, (_, i) => { const x = dayAfter(i); return [x.lab, prayerTimes(x.y, x.m, x.d, lat, lng)]; });
+  page({
+    path: `/prayer-times-${slug(cname)}/`,
+    title: `Prayer Times in ${cname} Today (${todayShort}): Fajr ${t12(tt.Fajr)}, Maghrib ${t12(tt.Maghrib)} | UAE Daily`,
+    desc: `${cname} prayer times today, ${todayLong}: Fajr ${t12(tt.Fajr)}, Dhuhr ${t12(tt.Dhuhr)}, Asr ${t12(tt.Asr)}, Maghrib ${t12(tt.Maghrib)}, Isha ${t12(tt.Isha)}, plus the next 7 days.`,
+    h1: `Prayer times in ${cname} today`,
+    lede: `${esc(todayLong)}: Fajr <strong>${t12(tt.Fajr)}</strong>, Dhuhr <strong>${t12(tt.Dhuhr)}</strong>, Asr <strong>${t12(tt.Asr)}</strong>, Maghrib <strong>${t12(tt.Maghrib)}</strong> and Isha <strong>${t12(tt.Isha)}</strong>.`,
+    body: `<div class="big">${T.map(([n, v]) => `<div><span>${n}</span><strong>${t12(v)}</strong></div>`).join("")}</div>
+<h2>${esc(cname)} prayer times for the next 7 days</h2>
+<table><tr><th>Day</th><th>Fajr</th><th>Sunrise</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Isha</th></tr>${week.map(([lab, w], i) => `<tr${i === 0 ? ' class="today"' : ""}><td>${esc(lab)}</td>${w.map(([, v]) => `<td>${t12(v)}</td>`).join("")}</tr>`).join("")}</table>
+<p class="note">Calculated with the UAE method (Fajr and Isha at 18.2°, Shafi'i Asr) and the small adjustments used in published UAE timetables. Times can differ by a minute or two from your local mosque. Confirm on the official <a href="https://www.awqaf.gov.ae" rel="noopener">Awqaf</a> website.</p>
+<h2>Other emirates</h2>
+<div class="more">${CITIES.filter(x => x[0] !== cname).map(x => `<a href="/prayer-times-${slug(x[0])}/">${esc(x[0])}</a>`).join("")}</div>`,
+    faq: [[`What time is Fajr in ${cname} today?`, `Fajr is at ${t12(tt.Fajr)} in ${cname} today (${todayShort}). Sunrise is at ${t12(tt.Sunrise)}.`],
+      [`What time is Maghrib in ${cname} today?`, `Maghrib is at ${t12(tt.Maghrib)} in ${cname} today (${todayShort}).`],
+      [`What time is Isha in ${cname} today?`, `Isha is at ${t12(tt.Isha)} in ${cname} today (${todayShort}).`]]
+  });
+}
+
+// ================= HOLIDAYS 2027 =================
+{
+  const HOL = [["1 Jan", "Friday", "New Year's Day", "Fixed date. With the weekend it makes a 3-day break."],
+    ["9–11 Mar (expected)", "Tuesday–Thursday", "Eid Al Fitr", "Depends on the moon sighting at the end of Ramadan."],
+    ["15–18 May (expected)", "Saturday–Tuesday", "Arafah Day and Eid Al Adha", "Depends on the moon sighting for Dhul Hijjah."],
+    ["6 Jun (expected)", "Sunday", "Islamic New Year (Hijri New Year)", "Depends on the moon sighting."],
+    ["14 Aug (expected)", "Saturday", "Prophet Muhammad's Birthday", "Depends on the moon sighting."],
+    ["2–3 Dec", "Thursday–Friday", "UAE National Day (Eid Al Etihad)", "Fixed dates. With the weekend it makes a 4-day break."]];
+  page({
+    path: "/uae-public-holidays-2027/",
+    title: "UAE Public Holidays 2027: Full List with Expected Eid Dates | UAE Daily",
+    desc: "All UAE public holidays in 2027: New Year, Eid Al Fitr, Arafah Day and Eid Al Adha, Islamic New Year, the Prophet's Birthday and National Day, with long weekends.",
+    h1: "UAE public holidays 2027",
+    lede: "The full list of public holidays in the UAE for 2027, with the long weekends. Islamic holidays depend on the moon sighting, so their dates are expected and may move by a day.",
+    body: `<table><tr><th>Date</th><th>Day</th><th>Holiday</th><th>Note</th></tr>${HOL.map(h => `<tr><td>${esc(h[0])}</td><td>${esc(h[1])}</td><td><strong>${esc(h[2])}</strong></td><td>${esc(h[3])}</td></tr>`).join("")}</table>
+<p class="note">The UAE Cabinet confirms each holiday, usually a few days before. Private-sector holidays normally match the public sector. Some holidays may be moved to Friday to create a long weekend.</p>`,
+    faq: [["When is Eid Al Fitr 2027 in the UAE?", "Eid Al Fitr is expected on Tuesday 9 March 2027, with the holiday expected from 9 to 11 March. The exact date depends on the moon sighting."],
+      ["When is Eid Al Adha 2027 in the UAE?", "Arafah Day is expected on 15 May 2027 and Eid Al Adha on 16 May, with the break expected from 15 to 18 May."],
+      ["When is UAE National Day 2027?", "UAE National Day (Eid Al Etihad) holidays are on 2 and 3 December 2027, Thursday and Friday, making a 4-day weekend."],
+      ["How many public holidays does the UAE have in 2027?", "The UAE has six public holiday occasions in 2027, adding up to around 12 days off depending on the moon sighting."]]
+  });
+}
+
+// ================= RAMADAN 2027 =================
+{
+  const RS = Date.UTC(2027, 1, 8), dub = CITIES[0];
+  const rows = Array.from({ length: 30 }, (_, i) => { const dt = new Date(RS + i * 864e5), y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate(); const T = Object.fromEntries(prayerTimes(y, m, d, dub[1], dub[2])); return [i + 1, dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }), T.Fajr, T.Maghrib, `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`]; });
+  const daysTo = Math.round((RS - Date.UTC(Y, M - 1, Dd)) / 864e5);
+  page({
+    path: "/ramadan-2027-uae/",
+    title: "Ramadan 2027 UAE: Start Date, Suhoor and Iftar Times for Dubai | UAE Daily",
+    desc: "Ramadan 2027 in the UAE is expected to start on Monday 8 February 2027. Full 30-day Suhoor (Fajr) and Iftar (Maghrib) timetable for Dubai, and Eid Al Fitr dates.",
+    h1: "Ramadan 2027 in the UAE",
+    lede: `Ramadan 2027 is expected to begin on <strong>Monday 8 February 2027</strong>${daysTo > 0 ? `, ${daysTo} days from today` : ""}, depending on the moon sighting. Eid Al Fitr is expected on 9 or 10 March.`,
+    body: `<h2>Dubai Suhoor and Iftar timetable</h2>
+<table><tr><th>Day</th><th>Date</th><th>Suhoor ends (Fajr)</th><th>Iftar (Maghrib)</th></tr>${rows.map(([i, lab, f, m, d]) => `<tr${d === ymd ? ' class="today"' : ""}><td>${i}</td><td>${esc(lab)}</td><td>${t12(f)}</td><td>${t12(m)}</td></tr>`).join("")}</table>
+<p class="note">Times are calculated for Dubai with the UAE method. Other emirates differ by a few minutes: Abu Dhabi is up to 5 minutes later and Fujairah about 4 minutes earlier. The UAE Daily home page shows the timetable for each emirate during Ramadan. Confirm with <a href="https://www.awqaf.gov.ae" rel="noopener">Awqaf</a>.</p>`,
+    faq: [["When does Ramadan 2027 start in the UAE?", "Ramadan 2027 is expected to start on Monday 8 February 2027. The UAE moon-sighting committee confirms the date the evening before."],
+      ["When is Eid Al Fitr 2027?", "Eid Al Fitr 2027 is expected on Tuesday 9 March or Wednesday 10 March, depending on whether Ramadan lasts 29 or 30 days."],
+      ["What are the working hours during Ramadan in the UAE?", "Working hours are usually reduced by two hours a day for private-sector employees during Ramadan. Government offices announce their own reduced hours."]]
+  });
+}
+
+// ================= SITEMAP =================
+// keep pages built on earlier runs (e.g. a currency whose live rate failed today) in the sitemap
+const ALL = ["/gold-rate-dubai/", ...Object.keys(CUR).map(c => `/aed-to-${c.toLowerCase()}/`), "/petrol-price-uae/", ...CITIES.map(c => `/prayer-times-${slug(c[0])}/`), "/uae-public-holidays-2027/", "/ramadan-2027-uae/"];
+const urls = ["/", ...ALL.filter(u => PAGES.includes(u) || existsSync(u.replace(/^\/|\/$/g, "") + "/index.html"))];
+writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `  <url>
+    <loc>${SITE}${u}</loc>
+    <lastmod>${ymd}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>${u === "/" ? "1.0" : "0.8"}</priority>
+  </url>`).join("\n")}
+</urlset>
+`);
+console.log(`built ${PAGES.length} pages`);
