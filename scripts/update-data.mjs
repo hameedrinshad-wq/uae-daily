@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const FILE = "index.html";
 const TZ = "Asia/Dubai";
-const UA = { "user-agent": "Mozilla/5.0 (compatible; UAE-Daily-updater/1.0; +https://uaedaily.netlify.app/)", "accept-language": "en" };
+const UA = { "user-agent": "Mozilla/5.0 (compatible; UAE-Daily-updater/1.0; +https://uaedaily.net/)", "accept-language": "en" };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const log = (...a) => console.log(...a);
 
@@ -51,6 +51,23 @@ try {
     report.push(`gold: 24K ${prev24} -> ${k[0]}`);
   }
 } catch (e) { report.push("gold: " + e.message); }
+
+// ---- 1b. Gold in India, rupees per gram (goldpricesindia.com), for the Dubai vs India comparison
+try {
+  const t = (await get("https://www.goldpricesindia.com/")).replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  const n = m => m ? +m[1].replace(/,/g, "") : NaN;
+  const a = n(t.match(/Gold Price Today in India is\s*([\d,]+)\s*Indian Rupee/i));
+  let b = n(t.match(/22K jewellery gold is\s*₹?\s*([\d,]+)\s*per 10 grams/i)) / 10;
+  if (!(Math.abs(b / a - 22 / 24) < 0.01)) b = Math.round(a * 22 / 24);
+  const m = t.match(/(?:Last update:|As of last update at)\s*\w+,\s*(\d{1,2}) ([A-Za-z]+) (\d{4})/i);
+  const mi = m ? MONTHS.indexOf(m[2]) : -1;
+  const age = mi < 0 ? NaN : Math.round((Date.UTC(dY, dM, dD) - Date.UTC(+m[3], mi, +m[1])) / 864e5);
+  const old = D.india;
+  if (!(a > 0)) report.push("india gold: price not found, kept");
+  else if (!(age >= -1 && age <= 2)) report.push(`india gold: source date not recent (${m ? m[0] : "none"}), kept`);
+  else if (old && !near(a, old.k[0], 8)) report.push(`india gold: ${a} too far from ${old.k[0]}, kept`);
+  else { D.india = { day: `${+m[3]}-${String(mi + 1).padStart(2, "0")}-${String(+m[1]).padStart(2, "0")}`, k: [a, Math.round(b)] }; report.push(`india gold: 24K ${old ? old.k[0] : "-"} -> ${a}`); }
+} catch (e) { report.push("india gold: " + e.message); }
 
 // ---- 2. Currency fallback (open.er-api.com)
 try {
@@ -117,6 +134,8 @@ const q = s => JSON.stringify(s);
 const block = `const D = {
   gold: { asOf: ${q(D.gold.asOf)}, k: [${D.gold.k.map(([n, v]) => `[${q(n)}, ${f2(v)}]`).join(", ")}],
     trend: [${D.gold.trend.map(([n, v]) => `[${q(n)}, ${f2(v)}]`).join(", ")}] },
+  // Gold in India, rupees per gram [24K, 22K]
+  india: { day: ${q(D.india.day)}, k: [${D.india.k.join(", ")}] },
   fuel: { month: ${q(D.fuel.month)}, next: ${q(D.fuel.next)}, p: [${D.fuel.p.map(([n, a, b, c]) => `[${q(n)}, ${f2(a)}, ${f2(b)}, ${q(c)}]`).join(", ")}] },
   // Saved figures, shown only when live data can't load
   fx: { asOf: ${q(D.fx.asOf)}, perAED: { INR: ${f2(D.fx.perAED.INR)}, PKR: ${f2(D.fx.perAED.PKR)}, PHP: ${f2(D.fx.perAED.PHP)}, USD: 1 / 3.6725 } },

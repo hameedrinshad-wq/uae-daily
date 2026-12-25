@@ -70,7 +70,7 @@ const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const num = (n, d = 2) => Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 const PAGES = [];
 
-const NAV = [["/gold-rate-dubai/", "Gold rate"], ["/aed-to-inr/", "AED to INR"], ["/prayer-times-dubai/", "Prayer times"], ["/petrol-price-uae/", "Petrol price"], ["/uae-public-holidays-2027/", "Holidays 2027"], ["/ramadan-2027-uae/", "Ramadan 2027"]];
+const NAV = [["/gold-rate-dubai/", "Gold rate"], ["/aed-to-inr/", "AED to INR"], ["/prayer-times-dubai/", "Prayer times"], ["/petrol-price-uae/", "Petrol price"], ["/gratuity-calculator-uae/", "Gratuity"], ["/uae-public-holidays-2027/", "Holidays 2027"], ["/ramadan-2027-uae/", "Ramadan 2027"]];
 
 function page({ path, title, desc, h1, lede, body, faq = [], updated = todayShort, modified = ymd }) {
   const url = SITE + path;
@@ -148,7 +148,7 @@ ${faq.length ? `<h2>Questions people ask</h2><div class="faq">${faq.map(([q, a])
   writeFileSync(dir + "/index.html", out);
   PAGES.push(path);
 }
-const MORE = () => [...Object.keys(CUR).map(c => [`/aed-to-${c.toLowerCase()}/`, `AED to ${c}`]), ...CITIES.map(c => [`/prayer-times-${slug(c[0])}/`, `Prayer times ${c[0]}`]), ["/gold-rate-dubai/", "Gold rate Dubai"], ["/petrol-price-uae/", "Petrol price UAE"], ["/uae-public-holidays-2027/", "UAE holidays 2027"], ["/ramadan-2027-uae/", "Ramadan 2027"]].map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join("");
+const MORE = () => [...Object.keys(CUR).map(c => [`/aed-to-${c.toLowerCase()}/`, `AED to ${c}`]), ...CITIES.map(c => [`/prayer-times-${slug(c[0])}/`, `Prayer times ${c[0]}`]), ["/gold-rate-dubai/", "Gold rate Dubai"], ["/gold-dubai-vs-india/", "Gold: Dubai vs India"], ["/gratuity-calculator-uae/", "Gratuity calculator"], ["/petrol-price-uae/", "Petrol price UAE"], ["/uae-public-holidays-2027/", "UAE holidays 2027"], ["/ramadan-2027-uae/", "Ramadan 2027"]].map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join("");
 
 // ================= GOLD =================
 {
@@ -171,6 +171,80 @@ const MORE = () => [...Object.keys(CUR).map(c => [`/aed-to-${c.toLowerCase()}/`,
       ["What is the 22K gold rate in Dubai today?", `22K gold is AED ${num(k[1][1])} per gram in Dubai (${D.gold.asOf}).`],
       ["Does the gold rate include VAT and making charges?", "No. The rate is for the gold only. Jewellers add making charges, and 5% VAT applies to jewellery. Tourists can claim back VAT on eligible purchases."],
       ["When does the Dubai gold rate change?", "The Dubai Jewellery Group publishes rates several times a day, following world gold prices. UAE Daily checks for new rates several times a day, starting before 7 AM."]]
+  });
+}
+
+// ================= GOLD: DUBAI VS INDIA =================
+if (FX.INR > 0) {
+  const r = FX.INR, dub = [D.gold.k[0][1], D.gold.k[1][1]], ind = D.india.k, [iy, im, id] = D.india.day.split("-").map(Number);
+  const iDay = `${id} ${MONTHS[im - 1].slice(0, 3)} ${iy}`, gDay = D.gold.asOf.replace(/,.*$/, "");
+  const diff = i => ind[i] - dub[i] * r, low = diff(0) >= 0, w = low ? "lower" : "higher";
+  const inr = n => "₹" + num(n, 0), pc = i => num(Math.abs(diff(i)) / ind[i] * 100, 1);
+  const rows = i => [1, 8, 10, 20, 40].map(g => `<tr><td>${g} g</td><td>AED ${num(dub[i] * g, 0)}</td><td>${inr(dub[i] * r * g)}</td><td>${inr(ind[i] * g)}</td><td>${inr(Math.abs(diff(i)) * g)}</td></tr>`).join("");
+  const head = `<tr><th>Weight</th><th>Dubai (AED)</th><th>Dubai in rupees</th><th>India</th><th>Difference</th></tr>`;
+  page({
+    path: "/gold-dubai-vs-india/",
+    title: `Gold Price Dubai vs India Today (${gDay}): Difference per Gram | UAE Daily`,
+    desc: `24K gold is AED ${num(dub[0])} (${inr(dub[0] * r)}) per gram in Dubai and ${inr(ind[0])} in India. See the difference for 22K and 24K, by weight, before making charges.`,
+    h1: "Gold price: Dubai vs India today",
+    updated: D.gold.asOf,
+    lede: `1 gram of 24K gold is <strong>AED ${num(dub[0])}</strong> (${inr(dub[0] * r)}) in Dubai and <strong>${inr(ind[0])}</strong> in India. Dubai is <strong>${inr(Math.abs(diff(0)))} ${w}</strong> per gram, or ${pc(0)}%.`,
+    body: `<div class="big"><div><span>Dubai, 24K, 1 gram</span><strong>AED ${num(dub[0])}</strong><span>${inr(dub[0] * r)}</span></div><div><span>India, 24K, 1 gram</span><strong>${inr(ind[0])}</strong><span>AED ${num(ind[0] / r)}</span></div><div><span>Difference, 1 gram</span><strong>${inr(Math.abs(diff(0)))}</strong><span>AED ${num(Math.abs(diff(0)) / r)}, Dubai ${w}</span></div></div>
+<h2>24K gold by weight</h2>
+<table>${head}${rows(0)}</table>
+<h2>22K gold by weight</h2>
+<table>${head}${rows(1)}</table>
+<p class="note">Dubai rate: ${esc(D.gold.asOf)}. India rate: ${esc(iDay)}. Exchange rate: 1 AED = ₹${num(r)} (${esc(fxAsOf)}).</p>
+<h2>What this comparison leaves out</h2>
+<p>The Dubai rate does not include 5% VAT. The India rate is a market rate that its source says already includes import duty and GST. Neither includes making charges, which can be larger than the price difference. City rates in India also vary, so compare final bills.</p>
+<h2>Taking gold to India</h2>
+<p>Under India's Baggage Rules 2026, a resident or tourist of Indian origin who has lived abroad for more than one year can bring gold jewellery free of duty: up to 40 grams for a woman and 20 grams for any other passenger. Coins and bars are not covered. Declare anything above the limit, and check the current rules with <a href="https://www.cbic.gov.in" rel="noopener">Indian Customs</a> before you travel.</p>`,
+    faq: [["Is gold cheaper in Dubai than in India today?", `${low ? "Yes" : "No"}, before VAT and making charges. 24K gold is ${inr(Math.abs(diff(0)))} per gram ${w} in Dubai, about ${pc(0)}%.`],
+      ["What is the difference for 22K gold?", `22K gold is AED ${num(dub[1])} (${inr(dub[1] * r)}) per gram in Dubai and ${inr(ind[1])} in India, a difference of ${inr(Math.abs(diff(1)))}.`]]
+  });
+}
+
+// ================= GRATUITY CALCULATOR =================
+{
+  const calc = (b, y) => Math.min(b / 30 * (21 * Math.min(y, 5) + 30 * Math.max(y - 5, 0)), b * 24);
+  const ys = [1, 2, 3, 5, 7, 10];
+  page({
+    path: "/gratuity-calculator-uae/", updated: "25 Dec 2026", modified: "2026-12-25",
+    title: "UAE Gratuity Calculator: End of Service Benefits | UAE Daily",
+    desc: "Free UAE gratuity calculator for private-sector workers. Enter your basic salary and dates to estimate your end-of-service amount under the UAE Labour Law.",
+    h1: "UAE gratuity calculator",
+    lede: "Enter your basic salary and work dates to estimate your end-of-service gratuity in the private sector.",
+    body: `<style>.gc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.gc label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}.gc input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#081c1e;color:var(--ink);color-scheme:dark}.gr{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.gr strong{display:block;font-size:34px;color:#fff}.gr p{margin:4px 0;color:var(--mut)}</style>
+<div class="gc"><div class="gf">
+<div><label for="gb">Basic salary per month (AED)</label><input id="gb" type="number" inputmode="decimal" min="0" value="5000"></div>
+<div><label for="gs">First day of work</label><input id="gs" type="date"></div>
+<div><label for="ge">Last day of work</label><input id="ge" type="date"></div>
+<div><label for="gu">Unpaid leave days (if any)</label><input id="gu" type="number" inputmode="numeric" min="0" value="0"></div>
+</div><div class="gr" id="gr" aria-live="polite"><p>Enter your first and last day of work to see the amount.</p></div></div>
+<p class="note">Use basic salary only, not housing, transport or other allowances. Nothing you enter is sent or saved.</p>
+<script>
+(function(){var $=function(i){return document.getElementById(i)},f=function(n){return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})},DAY=864e5;
+function add(t,y){var d=new Date(t),m=d.getUTCMonth();d.setUTCFullYear(d.getUTCFullYear()+y);if(d.getUTCMonth()!==m)d.setUTCDate(0);return d.getTime()}
+function run(){var b=parseFloat($("gb").value),s=Date.parse($("gs").value),e=Date.parse($("ge").value)+DAY,u=Math.max(0,Math.round(parseFloat($("gu").value)||0)),o=$("gr");
+if(!(b>0)||isNaN(s)||isNaN(e)){o.innerHTML="<p>Enter your basic salary and your first and last day of work to see the amount.</p>";return}
+s+=u*DAY;if(e<=s){o.innerHTML="<p>The last day must be after the first day.</p>";return}
+var n=0;while(add(s,n+1)<=e)n++;var a=add(s,n),days=Math.round((e-a)/DAY),y=n+(e-a)/(add(s,n+1)-a),t=n+(n===1?" year":" years")+(days?" and "+days+(days===1?" day":" days"):"");
+if(n<1){o.innerHTML="<p>Service counted: "+t+"</p><strong>AED 0.00</strong><p>Gratuity is due only after one full year of service.</p>";return}
+var d=b/30,p=d*21*Math.min(y,5),q=d*30*Math.max(y-5,0),g=p+q,c=b*24;
+o.innerHTML="<p>Estimated gratuity</p><strong>AED "+f(Math.min(g,c))+"</strong><p>Service counted: "+t+"</p><p>First 5 years, 21 days a year: AED "+f(p)+"</p>"+(q?"<p>After 5 years, 30 days a year: AED "+f(q)+"</p>":"")+(g>c?"<p>Limited here to 24 months of basic salary. The law caps the total at two years' wage, so ask MOHRE how your allowances are treated.</p>":"")}
+["gb","gs","ge","gu"].forEach(function(i){$(i).addEventListener("input",run)});run()})();
+</script>
+<h2>How gratuity is worked out</h2>
+<ul><li>You need at least one full year of continuous service.</li><li>For each of the first five years: 21 days of basic salary.</li><li>For each year after that: 30 days of basic salary.</li><li>Part years count in proportion once you pass one year.</li><li>Unpaid absence is not counted as service.</li><li>The total cannot be more than two years' wage.</li></ul>
+<p>One day of basic salary is taken as the monthly basic salary divided by 30. Some employers use a slightly different daily rate.</p>
+<h2>Examples</h2>
+<table><tr><th>Basic salary</th>${ys.map(y => `<th>${y} year${y > 1 ? "s" : ""}</th>`).join("")}</tr>${[2000, 3000, 5000, 8000, 12000].map(b => `<tr><td>AED ${num(b, 0)}</td>${ys.map(y => `<td>AED ${num(calc(b, y), 0)}</td>`).join("")}</tr>`).join("")}</table>
+<h2>When this estimate does not apply</h2>
+<p>This is for full-time foreign workers in the private sector. UAE nationals come under pension rules. Part-time workers get a proportion. Employers in DIFC and ADGM, domestic workers and people in a workplace savings scheme follow different rules. Your employer can also deduct money you owe.</p>
+<p class="note">This is an estimate, not legal advice. Confirm your amount with your employer or <a href="https://www.mohre.gov.ae" rel="noopener">MOHRE</a>. Rules: Federal Decree-Law No. 33 of 2021, Article 51.</p>`,
+    faq: [["Is gratuity based on basic or total salary?", "It is based on your last basic salary. Housing, transport and other allowances are not included."],
+      ["Do I get gratuity if I leave before one year?", "No. Gratuity is due after one full year of continuous service."],
+      ["When must my employer pay it?", "All end-of-service dues must be paid within 14 days of the end of your contract."]]
   });
 }
 
@@ -304,6 +378,7 @@ page({
 <h2>Where the figures come from</h2>
 <table><tr><th>Figure</th><th>Source</th></tr>
 <tr><td>Gold</td><td>Dubai Jewellery Group retail rates, as published on alanchand.com</td></tr>
+<tr><td>Gold in India</td><td>Market rate from <a href="https://www.goldpricesindia.com" rel="noopener">GoldPricesIndia.com</a></td></tr>
 <tr><td>Currency</td><td>Mid-market reference rates from <a href="https://www.exchangerate-api.com" rel="noopener">ExchangeRate-API</a>, with a public currency data set as a backup</td></tr>
 <tr><td>Petrol</td><td>UAE Fuel Price Committee prices, as reported by Khaleej Times</td></tr>
 <tr><td>Prayer times</td><td>Calculated for each city with the UAE method</td></tr>
@@ -339,6 +414,8 @@ page({
 <p>Your chosen city, language, currency rate alert and whether you closed the install message are saved in your browser, on your device. They are not sent to us. An offline copy of the page may also be saved. Clearing this site's data in your browser removes all of it.</p>
 <h2>Expiry reminders</h2>
 <p>The document type and date you enter are not sent to UAE Daily or stored by us. If you choose Google Calendar or Outlook, the reminder details are passed to that service when you open its link.</p>
+<h2>Gratuity calculator</h2>
+<p>The salary and dates you enter are worked out in your browser. They are not sent to us or saved.</p>
 <h2>Notifications</h2>
 <p>If you set a rate alert, your browser may ask to show notifications. You can refuse, or turn them off later in your browser settings.</p>
 <h2>Visitor counter</h2>
@@ -369,7 +446,7 @@ ${CONTACT_EMAIL ? `<h2>If you email us</h2>
 
 // ================= SITEMAP =================
 // keep pages built on earlier runs (e.g. a currency whose live rate failed today) in the sitemap
-const ALL = ["/gold-rate-dubai/", ...Object.keys(CUR).map(c => `/aed-to-${c.toLowerCase()}/`), "/petrol-price-uae/", ...CITIES.map(c => `/prayer-times-${slug(c[0])}/`), "/uae-public-holidays-2027/", "/ramadan-2027-uae/", "/about/", "/contact/", "/privacy/"];
+const ALL = ["/gold-rate-dubai/", ...Object.keys(CUR).map(c => `/aed-to-${c.toLowerCase()}/`), "/petrol-price-uae/", ...CITIES.map(c => `/prayer-times-${slug(c[0])}/`), "/uae-public-holidays-2027/", "/ramadan-2027-uae/", "/gold-dubai-vs-india/", "/gratuity-calculator-uae/", "/about/", "/contact/", "/privacy/"];
 const urls = ["/", ...ALL.filter(u => PAGES.includes(u) || existsSync(u.replace(/^\/|\/$/g, "") + "/index.html"))];
 writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
