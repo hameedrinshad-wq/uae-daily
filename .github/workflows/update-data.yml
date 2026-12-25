@@ -25,12 +25,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Refresh saved figures
+      - name: Check key format only
         env:
-          METALCHARTS_KEY: ${{ secrets.METALCHARTS_KEY }}
-        run: node scripts/update-data.mjs
-      - name: Build topic pages and sitemap
-        run: node scripts/build-pages.mjs
-      - name: Show result only
+          K: ${{ secrets.METALCHARTS_KEY }}
         run: |
-          grep -n "silver: {" index.html || echo "no silver figure"
+          node -e '
+          const k = process.env.K, t = k.trim();
+          console.log("CHK starts with mc_live_:", t.startsWith("mc_live_"));
+          console.log("CHK contains mc_live_ somewhere:", t.includes("mc_live_"));
+          console.log("CHK extra spaces at ends:", k !== t, "| space or line break inside:", /\s/.test(t), "| quotes:", /["\x27]/.test(t), "| dots or stars:", /\.\.|\*|\u2026|\u2022/.test(t), "| placeholder:", /YOUR/i.test(t), "| very short:", t.length < 20);
+          fetch("https://api.metalcharts.org/v1/prices", { headers: { authorization: "Bearer " + t } }).then(async r => console.log("CHK reply:", r.status, (await r.text()).split(t).join("[key]").slice(0, 200)));
+          '
