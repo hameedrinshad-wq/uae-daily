@@ -156,7 +156,7 @@ const block = `const D = {
   // Gold in India, rupees per gram [24K, 22K]
   india: { day: ${q(D.india.day)}, k: [${D.india.k.join(", ")}] },${D.silver ? `
   // Silver, world spot price, AED per gram
-  silver: { asOf: ${q(D.silver.asOf)}, time: ${q(D.silver.time)}, checked: ${q(D.silver.checked)}, g: ${f2(D.silver.g)}, trend: [${D.silver.trend.map(([n, v]) => `[${q(n)}, ${f2(v)}]`).join(", ")}] },` : ""}
+  silver: { asOf: ${q(D.silver.asOf)}, time: ${q(D.silver.time)}, checked: ${q(D.silver.checked)}, g: ${D.silver.g.toFixed(4)}, trend: [${D.silver.trend.map(([n, v]) => `[${q(n)}, ${f2(v)}]`).join(", ")}] },` : ""}
   fuel: { month: ${q(D.fuel.month)}, next: ${q(D.fuel.next)}, p: [${D.fuel.p.map(([n, a, b, c]) => `[${q(n)}, ${f2(a)}, ${f2(b)}, ${q(c)}]`).join(", ")}] },
   // Saved figures, shown only when live data can't load
   fx: { asOf: ${q(D.fx.asOf)}, perAED: { INR: ${f2(D.fx.perAED.INR)}, PKR: ${f2(D.fx.perAED.PKR)}, PHP: ${f2(D.fx.perAED.PHP)}, USD: 1 / 3.6725 } },
