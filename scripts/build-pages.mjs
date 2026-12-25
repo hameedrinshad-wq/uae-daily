@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 
 const SITE = "https://uaedaily.net";
 const TZ = "Asia/Dubai";
+const CONTACT_EMAIL = ""; // public address for the Contact page
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 // ---- today in Dubai
@@ -71,9 +72,9 @@ const PAGES = [];
 
 const NAV = [["/gold-rate-dubai/", "Gold rate"], ["/aed-to-inr/", "AED to INR"], ["/prayer-times-dubai/", "Prayer times"], ["/petrol-price-uae/", "Petrol price"], ["/uae-public-holidays-2027/", "Holidays 2027"], ["/ramadan-2027-uae/", "Ramadan 2027"]];
 
-function page({ path, title, desc, h1, lede, body, faq = [], updated = todayShort }) {
+function page({ path, title, desc, h1, lede, body, faq = [], updated = todayShort, modified = ymd }) {
   const url = SITE + path;
-  const ld = [{ "@context": "https://schema.org", "@type": "WebPage", name: title, description: desc, url, dateModified: ymd, isPartOf: { "@type": "WebSite", name: "UAE Daily", url: SITE + "/" } },
+  const ld = [{ "@context": "https://schema.org", "@type": "WebPage", name: title, description: desc, url, dateModified: modified, isPartOf: { "@type": "WebSite", name: "UAE Daily", url: SITE + "/" } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "UAE Daily", item: SITE + "/" }, { "@type": "ListItem", position: 2, name: h1, item: url }] }];
   if (faq.length) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
   const out = `<!DOCTYPE html>
@@ -137,7 +138,7 @@ ${faq.length ? `<h2>Questions people ask</h2><div class="faq">${faq.map(([q, a])
 <h2>More from UAE Daily</h2>
 <div class="more">${MORE()}</div>
 </main>
-<footer>UAE Daily is a free information site for people living in the UAE. Figures are for reference only; check with your exchange house, jeweller, mosque or the relevant authority before acting on them.</footer>
+<footer>UAE Daily is a free information site for people living in the UAE. Figures are for reference only; check with your exchange house, jeweller, mosque or the relevant authority before acting on them.<br><a href="/about/">About</a> · ${CONTACT_EMAIL ? '<a href="/contact/">Contact</a> · ' : ""}<a href="/privacy/">Privacy</a></footer>
 <script data-goatcounter="https://uaedaily.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
@@ -287,9 +288,82 @@ for (const [cname, lat, lng] of CITIES) {
   });
 }
 
+// ================= ABOUT, CONTACT, PRIVACY =================
+// The Contact page and its links appear once CONTACT_EMAIL (top of this file) is filled in;
+// then also add a Contact link to the footer in index.html.
+// Change INFO_DATE when the wording of these pages changes.
+const INFO_DATE = { updated: "25 Dec 2026", modified: "2026-12-25" };
+const mail = `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`;
+page({
+  path: "/about/", ...INFO_DATE,
+  title: "About UAE Daily: Who It Is For and Where the Figures Come From",
+  desc: "UAE Daily is a free, independent page with gold rates, currency, prayer times, petrol prices and weather for people living in the UAE. See where each figure comes from.",
+  h1: "About UAE Daily",
+  lede: "UAE Daily puts the figures people in the UAE check every day on one free page: gold, currency, prayer times, petrol prices and weather.",
+  body: `<p>There is no account to create and nothing to pay. The main page can be read in English, Malayalam, Hindi, Urdu and Arabic.</p>
+<h2>Where the figures come from</h2>
+<table><tr><th>Figure</th><th>Source</th></tr>
+<tr><td>Gold</td><td>Dubai Jewellery Group retail rates, as published on alanchand.com</td></tr>
+<tr><td>Currency</td><td>Mid-market reference rates from <a href="https://www.exchangerate-api.com" rel="noopener">ExchangeRate-API</a>, with a public currency data set as a backup</td></tr>
+<tr><td>Petrol</td><td>UAE Fuel Price Committee prices, as reported by Khaleej Times</td></tr>
+<tr><td>Prayer times</td><td>Calculated for each city with the UAE method</td></tr>
+<tr><td>Weather</td><td><a href="https://open-meteo.com" rel="noopener">Open-Meteo</a></td></tr></table>
+<h2>How often it is updated</h2>
+<p>Saved figures are checked automatically several times a day, starting early in the morning. If a source is unavailable or a new figure looks wrong, the last saved figure stays in place, so check the date shown beside it.</p>
+<h2>Please check before you act</h2>
+<p>Figures are for reference only. Exchange houses and jewellers set their own prices, and jewellers add making charges and VAT. Confirm prayer times with <a href="https://www.awqaf.gov.ae" rel="noopener">Awqaf</a> or your mosque.</p>
+<h2>Independent</h2>
+<p>UAE Daily is not affiliated with any government entity, bank, exchange house or jeweller.${CONTACT_EMAIL ? ' Found a mistake? <a href="/contact/">Tell us</a>.' : ""}</p>`
+});
+if (CONTACT_EMAIL) page({
+  path: "/contact/", ...INFO_DATE,
+  title: "Contact UAE Daily: Corrections, Suggestions and Questions",
+  desc: "How to contact UAE Daily to report a wrong figure, suggest a feature or ask a question about the site.",
+  h1: "Contact UAE Daily",
+  lede: `Email us at ${mail}.`,
+  body: `<h2>Reporting a wrong figure</h2>
+<p>Please tell us which figure is wrong, the date and time you saw it, and the correct figure with its source if you have it.</p>
+<h2>Suggestions</h2>
+<p>Ideas for another currency, a new page or a better translation are welcome.</p>
+<h2>What we cannot help with</h2>
+<p>UAE Daily is an information site. We cannot handle visa, Emirates ID, fine or licence cases, and we do not buy, sell or exchange gold or currency. Please contact the relevant authority or business.</p>
+<p class="note">Please do not send passport, Emirates ID, bank or card details by email.</p>`
+});
+page({
+  path: "/privacy/", ...INFO_DATE,
+  title: "Privacy Policy | UAE Daily",
+  desc: "What UAE Daily does and does not collect: no accounts, no advertising, a cookie-free visitor counter, and settings saved only in your own browser.",
+  h1: "Privacy policy",
+  lede: "UAE Daily has no accounts and does not ask for your name, phone number or location. This page explains what happens when you visit.",
+  body: `<h2>Saved in your own browser</h2>
+<p>Your chosen city, language, currency rate alert and whether you closed the install message are saved in your browser, on your device. They are not sent to us. An offline copy of the page may also be saved. Clearing this site's data in your browser removes all of it.</p>
+<h2>Expiry reminders</h2>
+<p>The document type and date you enter are not sent to UAE Daily or stored by us. If you choose Google Calendar or Outlook, the reminder details are passed to that service when you open its link.</p>
+<h2>Notifications</h2>
+<p>If you set a rate alert, your browser may ask to show notifications. You can refuse, or turn them off later in your browser settings.</p>
+<h2>Visitor counter</h2>
+<p>We use GoatCounter to count visits. It does not use cookies. It reports things such as the page viewed, the site you came from, browser type, screen size and country. It says it does not store IP addresses. See the <a href="https://www.goatcounter.com/privacy" rel="noopener">GoatCounter privacy policy</a>.</p>
+<h2>Other services that help run the site</h2>
+<p>Your browser connects directly to these services, so they receive your IP address and basic browser details, as with any website:</p>
+<ul>
+<li><strong>GitHub Pages</strong> hosts the site and logs visitor IP addresses for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</li>
+<li><strong>Google Fonts</strong> supplies lettering on the main page.</li>
+<li><strong>ExchangeRate-API</strong>, and <strong>jsDelivr</strong> as a backup, supply currency rates on the main page.</li>
+<li><strong>Open-Meteo</strong> supplies the weather on the main page. It receives the coordinates of the city you pick from the list, not your actual location.</li>
+</ul>
+<h2>Links and sharing</h2>
+<p>Links to WhatsApp, government sites and other websites open services with their own privacy policies.</p>
+<h2>Advertising</h2>
+<p>UAE Daily does not show advertising at present. If that changes, this page will be updated first to explain what advertisers collect and what choices you have.</p>
+${CONTACT_EMAIL ? `<h2>If you email us</h2>
+<p>We use your email address and message only to reply and to fix the problem you report. You can ask us to delete your message at any time.</p>
+` : ""}<h2>Changes</h2>
+<p>${CONTACT_EMAIL ? 'Ask anything through the <a href="/contact/">contact page</a>. ' : ""}When this policy changes, the date at the top changes too.</p>`
+});
+
 // ================= SITEMAP =================
 // keep pages built on earlier runs (e.g. a currency whose live rate failed today) in the sitemap
-const ALL = ["/gold-rate-dubai/", ...Object.keys(CUR).map(c => `/aed-to-${c.toLowerCase()}/`), "/petrol-price-uae/", ...CITIES.map(c => `/prayer-times-${slug(c[0])}/`), "/uae-public-holidays-2027/", "/ramadan-2027-uae/"];
+const ALL = ["/gold-rate-dubai/", ...Object.keys(CUR).map(c => `/aed-to-${c.toLowerCase()}/`), "/petrol-price-uae/", ...CITIES.map(c => `/prayer-times-${slug(c[0])}/`), "/uae-public-holidays-2027/", "/ramadan-2027-uae/", "/about/", "/contact/", "/privacy/"];
 const urls = ["/", ...ALL.filter(u => PAGES.includes(u) || existsSync(u.replace(/^\/|\/$/g, "") + "/index.html"))];
 writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
