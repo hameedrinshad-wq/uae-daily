@@ -69,6 +69,25 @@ try {
   else { D.india = { day: `${+m[3]}-${String(mi + 1).padStart(2, "0")}-${String(+m[1]).padStart(2, "0")}`, k: [a, Math.round(b)] }; report.push(`india gold: 24K ${old ? old.k[0] : "-"} -> ${a}`); }
 } catch (e) { report.push("india gold: " + e.message); }
 
+// ---- 1c. Silver, world spot price in dirhams per gram (metalcharts.org; free plan allows 200 calls a month, so at most one every 4 hours)
+if (!process.env.METALCHARTS_KEY) report.push("silver: METALCHARTS_KEY secret not set, kept");
+else if (D.silver && now - Date.parse(D.silver.checked) < 4 * 36e5 - 6e5) report.push("silver: checked recently, kept");
+else try {
+  const r = await fetch("https://api.metalcharts.org/v1/prices", { headers: { ...UA, authorization: "Bearer " + process.env.METALCHARTS_KEY.trim() }, signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const x = (await r.json())?.data?.XAG, ts = Date.parse(x?.timestamp), g = x?.price * 3.6725 / 31.1034768;
+  if (!(x?.price > 0) || x.currency !== "USD" || x.unit !== "toz") report.push("silver: unexpected reply, kept");
+  else if (!(now - ts < 4 * 864e5)) report.push(`silver: old price (${x.timestamp}), kept`);
+  else if (D.silver && !near(g, D.silver.g, 15)) report.push(`silver: ${f2(g)} too far from ${f2(D.silver.g)}, kept`);
+  else {
+    const p = o => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o }).format(ts);
+    const lab = `${+p({ day: "numeric" })} ${p({ month: "short" })}`, tr = D.silver?.trend || [];
+    if (tr.length && tr[tr.length - 1][0] === lab) tr[tr.length - 1][1] = g; else tr.push([lab, g]);
+    report.push(`silver: ${D.silver ? f2(D.silver.g) : "-"} -> ${f2(g)} AED per gram`);
+    D.silver = { asOf: `${lab} ${p({ year: "numeric" })}`, time: new Date(ts).toISOString(), checked: now.toISOString(), g, trend: tr.slice(-7) };
+  }
+} catch (e) { report.push("silver: " + e.message); }
+
 // ---- 2. Currency fallback (open.er-api.com)
 try {
   const j = await get("https://open.er-api.com/v6/latest/AED", "json");
@@ -135,7 +154,9 @@ const block = `const D = {
   gold: { asOf: ${q(D.gold.asOf)}, k: [${D.gold.k.map(([n, v]) => `[${q(n)}, ${f2(v)}]`).join(", ")}],
     trend: [${D.gold.trend.map(([n, v]) => `[${q(n)}, ${f2(v)}]`).join(", ")}] },
   // Gold in India, rupees per gram [24K, 22K]
-  india: { day: ${q(D.india.day)}, k: [${D.india.k.join(", ")}] },
+  india: { day: ${q(D.india.day)}, k: [${D.india.k.join(", ")}] },${D.silver ? `
+  // Silver, world spot price, AED per gram
+  silver: { asOf: ${q(D.silver.asOf)}, time: ${q(D.silver.time)}, checked: ${q(D.silver.checked)}, g: ${f2(D.silver.g)}, trend: [${D.silver.trend.map(([n, v]) => `[${q(n)}, ${f2(v)}]`).join(", ")}] },` : ""}
   fuel: { month: ${q(D.fuel.month)}, next: ${q(D.fuel.next)}, p: [${D.fuel.p.map(([n, a, b, c]) => `[${q(n)}, ${f2(a)}, ${f2(b)}, ${q(c)}]`).join(", ")}] },
   // Saved figures, shown only when live data can't load
   fx: { asOf: ${q(D.fx.asOf)}, perAED: { INR: ${f2(D.fx.perAED.INR)}, PKR: ${f2(D.fx.perAED.PKR)}, PHP: ${f2(D.fx.perAED.PHP)}, USD: 1 / 3.6725 } },

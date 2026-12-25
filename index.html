@@ -175,6 +175,11 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
         <div class="worth"><span id="worthLbl"></span><strong id="goldVal" class="gshim"></strong></div>
       </div>
     </div>
+    <div class="card gin" id="gSilver" hidden>
+      <h3>Silver price</h3>
+      <div class="ginr"><div><span>1 gram</span><strong id="svG" class="gshim"></strong><small id="svD"></small></div><div><span>10 grams</span><strong id="sv10"></strong></div><div><span>1 kilogram</span><strong id="svK"></strong></div></div>
+      <p class="note">World spot price of pure silver in dirhams, not a shop rate. <a href="/silver-price-aed/" style="color:var(--gold)">See more weights</a> · <a href="https://metalcharts.org" target="_blank" rel="noopener" style="color:var(--gold)">Metal prices by MetalCharts</a></p>
+    </div>
     <div class="card gin" id="gIndia" hidden>
       <h3>Dubai vs India gold price</h3>
       <div class="ginr"><div><span>Dubai, 24K, 1 gram</span><strong id="giD"></strong><small id="giDr"></small></div><div><span>India, 24K, 1 gram</span><strong id="giI"></strong><small id="giIr"></small></div><div><span>Difference per gram</span><strong id="giX" class="gshim"></strong><small id="giXr"></small></div></div>
@@ -448,7 +453,7 @@ footer p{margin:0 0 6px}
   <div class="wrap">
     <div><h3>UAE <span style="color:var(--gold)">Daily</span></h3><p>A free information page for people living in the UAE.</p><p>Not affiliated with any government entity. No services are sold here.</p></div>
     <div><h3>Where the numbers come from</h3><p>Currency: <span id="fxSrc">mid-market reference rates</span></p><p>Gold: Dubai Jewellery Group retail rate, updated daily</p><p>Prayer times: calculated with the UAE method; confirm on the official <a href="https://www.awqaf.gov.ae" target="_blank" rel="noopener" style="color:var(--gold)">Awqaf</a> app</p><p>Petrol: UAE Fuel Price Committee</p><p>Weather: <a href="https://open-meteo.com" target="_blank" rel="noopener" style="color:var(--gold)">Weather data by Open-Meteo.com</a></p></div>
-    <div><h3>Quick pages</h3><p><a href="/gold-rate-dubai/">Gold rate in Dubai</a> · <a href="/aed-to-inr/">AED to INR</a> · <a href="/aed-to-pkr/">AED to PKR</a> · <a href="/aed-to-php/">AED to PHP</a> · <a href="/aed-to-bdt/">AED to BDT</a> · <a href="/aed-to-npr/">AED to NPR</a> · <a href="/aed-to-lkr/">AED to LKR</a> · <a href="/aed-to-egp/">AED to EGP</a></p><p>Prayer times: <a href="/prayer-times-dubai/">Dubai</a> · <a href="/prayer-times-abu-dhabi/">Abu Dhabi</a> · <a href="/prayer-times-sharjah/">Sharjah</a> · <a href="/prayer-times-ajman/">Ajman</a> · <a href="/prayer-times-umm-al-quwain/">Umm Al Quwain</a> · <a href="/prayer-times-ras-al-khaimah/">Ras Al Khaimah</a> · <a href="/prayer-times-fujairah/">Fujairah</a> · <a href="/prayer-times-al-ain/">Al Ain</a></p><p><a href="/petrol-price-uae/">Petrol price UAE</a> · <a href="/uae-public-holidays-2027/">UAE holidays 2027</a> · <a href="/ramadan-2027-uae/">Ramadan 2027</a></p><p><a href="/gold-dubai-vs-india/">Gold: Dubai vs India</a> · <a href="/gratuity-calculator-uae/">Gratuity calculator</a></p><p><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a></p></div>
+    <div><h3>Quick pages</h3><p><a href="/gold-rate-dubai/">Gold rate in Dubai</a> · <a href="/aed-to-inr/">AED to INR</a> · <a href="/aed-to-pkr/">AED to PKR</a> · <a href="/aed-to-php/">AED to PHP</a> · <a href="/aed-to-bdt/">AED to BDT</a> · <a href="/aed-to-npr/">AED to NPR</a> · <a href="/aed-to-lkr/">AED to LKR</a> · <a href="/aed-to-egp/">AED to EGP</a></p><p>Prayer times: <a href="/prayer-times-dubai/">Dubai</a> · <a href="/prayer-times-abu-dhabi/">Abu Dhabi</a> · <a href="/prayer-times-sharjah/">Sharjah</a> · <a href="/prayer-times-ajman/">Ajman</a> · <a href="/prayer-times-umm-al-quwain/">Umm Al Quwain</a> · <a href="/prayer-times-ras-al-khaimah/">Ras Al Khaimah</a> · <a href="/prayer-times-fujairah/">Fujairah</a> · <a href="/prayer-times-al-ain/">Al Ain</a></p><p><a href="/petrol-price-uae/">Petrol price UAE</a> · <a href="/uae-public-holidays-2027/">UAE holidays 2027</a> · <a href="/ramadan-2027-uae/">Ramadan 2027</a></p><p><a href="/gold-dubai-vs-india/">Gold: Dubai vs India</a> · <a href="/silver-price-aed/">Silver price</a> · <a href="/gratuity-calculator-uae/">Gratuity calculator</a></p><p><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a></p></div>
     <div><h3>Please note</h3><p>All figures are for reference only and may change during the day. Check with your exchange house, jeweller, mosque or the relevant authority before acting on them.</p></div>
   </div>
 </footer>
@@ -944,6 +949,12 @@ const SYM = { AED: "AED ", INR: "₹", PKR: "Rs ", PHP: "₱", USD: "$", EUR: "�
 let FX = { asOf: D.fx.asOf, perAED: { ...D.fx.perAED }, live: false };
 const rate = c => c === "AED" ? 1 : FX.perAED[c];
 const have = () => ["AED", ...Object.keys(CUR).filter(c => c !== "AED" && FX.perAED[c])];
+function renderSilver() {
+  const s = D.silver; if (!s || Date.now() - Date.parse(s.time) > 5 * 864e5) return;
+  $("svG").textContent = "AED " + num(s.g); $("sv10").textContent = "AED " + num(s.g * 10); $("svK").textContent = "AED " + num(s.g * 1000, 0);
+  $("svD").textContent = s.asOf; $("gSilver").hidden = false;
+}
+renderSilver();
 function renderIndia() {
   const age = (Date.now() - Date.parse(D.india.day)) / 864e5, r = FX.perAED.INR, a = D.gold.k[0][1], i = D.india.k[0], x = i - a * r;
   $("gIndia").hidden = !(age < 5 && r > 0); if ($("gIndia").hidden) return;

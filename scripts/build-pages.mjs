@@ -148,7 +148,7 @@ ${faq.length ? `<h2>Questions people ask</h2><div class="faq">${faq.map(([q, a])
   writeFileSync(dir + "/index.html", out);
   PAGES.push(path);
 }
-const MORE = () => [...Object.keys(CUR).map(c => [`/aed-to-${c.toLowerCase()}/`, `AED to ${c}`]), ...CITIES.map(c => [`/prayer-times-${slug(c[0])}/`, `Prayer times ${c[0]}`]), ["/gold-rate-dubai/", "Gold rate Dubai"], ["/gold-dubai-vs-india/", "Gold: Dubai vs India"], ["/gratuity-calculator-uae/", "Gratuity calculator"], ["/petrol-price-uae/", "Petrol price UAE"], ["/uae-public-holidays-2027/", "UAE holidays 2027"], ["/ramadan-2027-uae/", "Ramadan 2027"]].map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join("");
+const MORE = () => [...Object.keys(CUR).map(c => [`/aed-to-${c.toLowerCase()}/`, `AED to ${c}`]), ...CITIES.map(c => [`/prayer-times-${slug(c[0])}/`, `Prayer times ${c[0]}`]), ["/gold-rate-dubai/", "Gold rate Dubai"], ["/gold-dubai-vs-india/", "Gold: Dubai vs India"], ...(D.silver ? [["/silver-price-aed/", "Silver price"]] : []), ["/gratuity-calculator-uae/", "Gratuity calculator"], ["/petrol-price-uae/", "Petrol price UAE"], ["/uae-public-holidays-2027/", "UAE holidays 2027"], ["/ramadan-2027-uae/", "Ramadan 2027"]].map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join("");
 
 // ================= GOLD =================
 {
@@ -201,6 +201,29 @@ if (FX.INR > 0) {
 <p>Under India's Baggage Rules 2026, a resident or tourist of Indian origin who has lived abroad for more than one year can bring gold jewellery free of duty: up to 40 grams for a woman and 20 grams for any other passenger. Coins and bars are not covered. Declare anything above the limit, and check the current rules with <a href="https://www.cbic.gov.in" rel="noopener">Indian Customs</a> before you travel.</p>`,
     faq: [["Is gold cheaper in Dubai than in India today?", `${low ? "Yes" : "No"}, before VAT and making charges. 24K gold is ${inr(Math.abs(diff(0)))} per gram ${w} in Dubai, about ${pc(0)}%.`],
       ["What is the difference for 22K gold?", `22K gold is AED ${num(dub[1])} (${inr(dub[1] * r)}) per gram in Dubai and ${inr(ind[1])} in India, a difference of ${inr(Math.abs(diff(1)))}.`]]
+  });
+}
+
+// ================= SILVER =================
+if (D.silver) {
+  const v = D.silver, g = v.g, ws = [["1 gram", 1], ["10 grams", 10], ["1 tola (11.66 g)", 11.6638], ["1 troy ounce (31.10 g)", 31.1034768], ["50 grams", 50], ["100 grams", 100], ["500 grams", 500], ["1 kilogram", 1000]];
+  const cell = (n, w) => `AED ${num(n * w, w >= 500 ? 0 : 2)}`;
+  page({
+    path: "/silver-price-aed/",
+    title: `Silver Price in AED Today (${v.asOf}): AED ${num(g)} per gram | UAE Daily`,
+    desc: `Silver is AED ${num(g)} per gram and about AED ${num(g * 1000, 0)} per kilogram at the world spot price. See pure and 925 silver by weight in UAE dirhams.`,
+    h1: "Silver price in AED today",
+    updated: v.asOf,
+    lede: `Pure silver is <strong>AED ${num(g)}</strong> per gram, or about <strong>AED ${num(g * 1000, 0)}</strong> per kilogram, at the world spot price (${esc(v.asOf)}).`,
+    body: `<div class="big"><div><span>Pure silver, 1 gram</span><strong>AED ${num(g)}</strong></div><div><span>925 silver, 1 gram</span><strong>AED ${num(g * 0.925)}</strong></div><div><span>Pure silver, 1 kilogram</span><strong>AED ${num(g * 1000, 0)}</strong></div></div>
+<p class="note"><a href="https://metalcharts.org" rel="noopener">Metal prices by MetalCharts</a>, converted at the fixed rate of 1 USD = AED 3.6725.</p>
+<h2>Silver by weight</h2>
+<table><tr><th>Weight</th><th>Pure silver</th><th>925 silver</th></tr>${ws.map(([n, w]) => `<tr><td>${n}</td><td>${cell(g, w)}</td><td>${cell(g * 0.925, w)}</td></tr>`).join("")}</table>
+${v.trend.length > 1 ? `<h2>Recent days</h2>\n<table><tr><th>Day</th><th>Pure silver, 1 gram</th></tr>${v.trend.slice().reverse().map(([d, n], i) => `<tr${i ? "" : ' class="today"'}><td>${esc(d)}</td><td>AED ${num(n)}</td></tr>`).join("")}</table>` : ""}
+<h2>Why shops charge more</h2>
+<p>This is the world market price of the metal, not a Dubai shop rate. Shops add their own margin, making charges on jewellery, and VAT where it applies. Ask for the price per gram and the making charge separately.</p>`,
+    faq: [["What is the silver price per gram in AED today?", `Pure silver is AED ${num(g)} per gram at the world spot price (${v.asOf}). Shops charge more.`],
+      ["What is 925 silver?", "925 or sterling silver is 92.5% silver mixed with another metal to make it harder. Most silver jewellery is 925."]]
   });
 }
 
@@ -379,6 +402,7 @@ page({
 <table><tr><th>Figure</th><th>Source</th></tr>
 <tr><td>Gold</td><td>Dubai Jewellery Group retail rates, as published on alanchand.com</td></tr>
 <tr><td>Gold in India</td><td>Market rate from <a href="https://www.goldpricesindia.com" rel="noopener">GoldPricesIndia.com</a></td></tr>
+<tr><td>Silver</td><td>World spot price from <a href="https://metalcharts.org" rel="noopener">MetalCharts</a>, converted to dirhams</td></tr>
 <tr><td>Currency</td><td>Mid-market reference rates from <a href="https://www.exchangerate-api.com" rel="noopener">ExchangeRate-API</a>, with a public currency data set as a backup</td></tr>
 <tr><td>Petrol</td><td>UAE Fuel Price Committee prices, as reported by Khaleej Times</td></tr>
 <tr><td>Prayer times</td><td>Calculated for each city with the UAE method</td></tr>
@@ -446,7 +470,7 @@ ${CONTACT_EMAIL ? `<h2>If you email us</h2>
 
 // ================= SITEMAP =================
 // keep pages built on earlier runs (e.g. a currency whose live rate failed today) in the sitemap
-const ALL = ["/gold-rate-dubai/", ...Object.keys(CUR).map(c => `/aed-to-${c.toLowerCase()}/`), "/petrol-price-uae/", ...CITIES.map(c => `/prayer-times-${slug(c[0])}/`), "/uae-public-holidays-2027/", "/ramadan-2027-uae/", "/gold-dubai-vs-india/", "/gratuity-calculator-uae/", "/about/", "/contact/", "/privacy/"];
+const ALL = ["/gold-rate-dubai/", ...Object.keys(CUR).map(c => `/aed-to-${c.toLowerCase()}/`), "/petrol-price-uae/", ...CITIES.map(c => `/prayer-times-${slug(c[0])}/`), "/uae-public-holidays-2027/", "/ramadan-2027-uae/", "/gold-dubai-vs-india/", "/silver-price-aed/", "/gratuity-calculator-uae/", "/about/", "/contact/", "/privacy/"];
 const urls = ["/", ...ALL.filter(u => PAGES.includes(u) || existsSync(u.replace(/^\/|\/$/g, "") + "/index.html"))];
 writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

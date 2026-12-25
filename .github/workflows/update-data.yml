@@ -10,11 +10,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
+  contents: read
 
 concurrency:
-  group: update-data
+  group: silver-test
   cancel-in-progress: false
 
 jobs:
@@ -27,18 +26,10 @@ jobs:
         with:
           node-version: "22"
       - name: Refresh saved figures
+        env:
+          METALCHARTS_KEY: ${{ secrets.METALCHARTS_KEY }}
         run: node scripts/update-data.mjs
       - name: Build topic pages and sitemap
         run: node scripts/build-pages.mjs
-      - name: Save and publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ -z "$(git status --porcelain)" ]; then echo "Nothing changed"; exit 0; fi
-          git config user.name "UAE Daily bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Data update $(TZ=Asia/Dubai date '+%-d %b %Y %H:%M')"
-          git pull --rebase origin main
-          git push origin main
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request skipped"
+      - name: Show result only
+        run: grep -n "silver: {" index.html || echo "no silver figure"
