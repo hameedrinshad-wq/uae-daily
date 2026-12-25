@@ -32,4 +32,5 @@ jobs:
       - name: Build topic pages and sitemap
         run: node scripts/build-pages.mjs
       - name: Show result only
-        run: grep -n "silver: {" index.html || echo "no silver figure"
+        run: |
+          grep -n "silver: {" index.html || echo "no silver figure"
