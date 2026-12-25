@@ -332,7 +332,7 @@ if (CONTACT_EMAIL) page({
 page({
   path: "/privacy/", ...INFO_DATE,
   title: "Privacy Policy | UAE Daily",
-  desc: "What UAE Daily does and does not collect: no accounts, no advertising, a cookie-free visitor counter, and settings saved only in your own browser.",
+  desc: "What UAE Daily does and does not collect: no accounts, a cookie-free visitor counter, settings saved only in your own browser, and how advertising would work.",
   h1: "Privacy policy",
   lede: "UAE Daily has no accounts and does not ask for your name, phone number or location. This page explains what happens when you visit.",
   body: `<h2>Saved in your own browser</h2>
@@ -354,7 +354,13 @@ page({
 <h2>Links and sharing</h2>
 <p>Links to WhatsApp, government sites and other websites open services with their own privacy policies.</p>
 <h2>Advertising</h2>
-<p>UAE Daily does not show advertising at present. If that changes, this page will be updated first to explain what advertisers collect and what choices you have.</p>
+<p>UAE Daily does not show advertising at present. We may add it later, for example through Google AdSense, to help cover the cost of running the site. This page will be updated when that happens.</p>
+<p>If ads are added:</p>
+<ul>
+<li>Third-party vendors, including Google, may use cookies to show ads based on your earlier visits to this site or other websites.</li>
+<li>You can turn off personalised ads from Google in <a href="https://adssettings.google.com" rel="noopener">Google Ads Settings</a>. For some other vendors, you can opt out at <a href="https://www.aboutads.info" rel="noopener">aboutads.info</a>.</li>
+<li>Google explains how it uses data from sites like this one in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">its partner sites policy</a>.</li>
+</ul>
 ${CONTACT_EMAIL ? `<h2>If you email us</h2>
 <p>We use your email address and message only to reply and to fix the problem you report. You can ask us to delete your message at any time.</p>
 ` : ""}<h2>Changes</h2>

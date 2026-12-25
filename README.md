@@ -1,6 +1,6 @@
 # UAE Daily
 
-Free, non-commercial UAE daily information page: Dubai gold rate, AED currency converter, prayer times, petrol prices, weather, official service links, a private expiry reminder and a Malayalam guide.
+Free UAE daily information page: Dubai gold rate, AED currency converter, prayer times, petrol prices, weather, official service links, a private expiry reminder and a Malayalam guide.
 
 Live at https://uaedaily.net/
 
