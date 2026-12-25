@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 
 const SITE = "https://uaedaily.net";
 const TZ = "Asia/Dubai";
-const CONTACT_EMAIL = ""; // public address for the Contact page
+const CONTACT_EMAIL = "uaedaily.net@gmail.com"; // public address for the Contact page
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 // ---- today in Dubai
@@ -289,8 +289,8 @@ for (const [cname, lat, lng] of CITIES) {
 }
 
 // ================= ABOUT, CONTACT, PRIVACY =================
-// The Contact page and its links appear once CONTACT_EMAIL (top of this file) is filled in;
-// then also add a Contact link to the footer in index.html.
+// The Contact page and its links appear once CONTACT_EMAIL (top of this file) is filled in.
+// The footer in index.html has its own Contact link.
 // Change INFO_DATE when the wording of these pages changes.
 const INFO_DATE = { updated: "25 Dec 2026", modified: "2026-12-25" };
 const mail = `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`;
