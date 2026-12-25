@@ -27,6 +27,8 @@ jobs:
         with:
           node-version: "22"
       - name: Refresh saved figures
+        env:
+          METALCHARTS_KEY: ${{ secrets.METALCHARTS_KEY }}
         run: node scripts/update-data.mjs
       - name: Build topic pages and sitemap
         run: node scripts/build-pages.mjs
