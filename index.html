@@ -822,7 +822,7 @@ const dubai = () => {
   const [y, mo, d] = ymd.split("-").map(Number);
   return { h: (+g("hour")) % 24, m: +g("minute"), s: +g("second"), label: g("weekday") + ", " + g("day") + " " + g("month") + " " + g("year"), wd: WD.indexOf(g("weekday")), y, mo, d, ymd };
 };
-const countUp = (el, to, fmt) => { if (reduce) { el.textContent = fmt(to); return; } const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 900), e = 1 - (1 - k) ** 3; el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+const countUp = (el, to, fmt) => { if (reduce) { el.textContent = fmt(to); return; } const t0 = performance.now(); const step = t => { const k = Math.min(1, Math.max(0, t - t0) / 900), e = 1 - (1 - k) ** 3; el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
 // Rolling digits: numbers spin into place like a departure board when they first come into view or change
 const rollIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { rollIO.unobserve(e.target); e.target._seen = true; rollApply(e.target); } }), { threshold: .3 }) : null;
 function rollTo(el, text) {
@@ -1230,7 +1230,7 @@ const goldCalc = () => {
   $("worthLbl").textContent = `${num(g, g % 1 ? 2 : 0)} g of ${k} gold is worth about`;
   const from = gPrev; gPrev = v;
   if (reduce) { $("goldVal").textContent = aed(v); return; }
-  const t0 = performance.now(); const step = t => { const q = Math.min(1, (t - t0) / 450), e = 1 - (1 - q) ** 3; $("goldVal").textContent = aed(from + (v - from) * e); if (q < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  const t0 = performance.now(); const step = t => { const q = Math.min(1, Math.max(0, t - t0) / 450), e = 1 - (1 - q) ** 3; $("goldVal").textContent = aed(from + (v - from) * e); if (q < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
 };
 $("krows").addEventListener("change", e => { kSel = +e.target.value; goldCalc(); });
 $("grams").addEventListener("input", goldCalc);
@@ -1302,7 +1302,7 @@ function animateSun() {
   const from = cur >= S && cur <= M ? S : cur > M ? M : Math.max(0, cur - 180);
   if (cur - from < 5) return;
   const t0 = performance.now(), dur = 2200; sunAnim = true; sunM = from;
-  const step = t => { const q = Math.min(1, (t - t0) / dur), e = q < .5 ? 2 * q * q : 1 - (-2 * q + 2) ** 2 / 2; sunM = from + (cur - from) * e; placeNow(sunM); if (q < 1) requestAnimationFrame(step); else sunAnim = false; };
+  const step = t => { const q = Math.min(1, Math.max(0, t - t0) / dur), e = q < .5 ? 2 * q * q : 1 - (-2 * q + 2) ** 2 / 2; sunM = from + (cur - from) * e; placeNow(sunM); if (q < 1) requestAnimationFrame(step); else sunAnim = false; };
   requestAnimationFrame(step);
 }
 if ("IntersectionObserver" in window) { const sio = new IntersectionObserver(es => { if (es[0].isIntersecting) { sio.disconnect(); animateSun(); } }, { threshold: .4 }); sio.observe(arc); }
