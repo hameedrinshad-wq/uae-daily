@@ -1116,8 +1116,8 @@ async function rateCard() {
   return c;
 }
 function shareSummary() {
-  if (TX) return ["UAE Daily", TX.t(dubai().label), goldLine(), fxLine(), TX.t(D.fuel.p[0][0]) + ": " + num(D.fuel.p[0][1]) + " " + TX.S.aed + " " + TX.S.litre, TX.S.more + ": " + siteUrl()].join("\n");
-  return `UAE Daily · ${dubai().label}\nGold 24K: AED ${num(D.gold.k[0][1])} · 22K: AED ${num(D.gold.k[1][1])}\n1 AED = ₹${num(FX.perAED.INR)} · Rs ${num(FX.perAED.PKR)} · ₱${num(FX.perAED.PHP)}\nSuper 98: AED ${num(D.fuel.p[0][1])}/litre\nMore: https://uaedaily.net/`;
+  if (TX) return ["UAE Daily", TX.t(dubai().label), goldLine(), fxLine(), TX.t(D.fuel.p[1][0]) + ": " + num(D.fuel.p[1][1]) + " " + TX.S.aed + " " + TX.S.litre, TX.S.more + ": " + siteUrl()].join("\n");
+  return `UAE Daily · ${dubai().label}\nGold 24K: AED ${num(D.gold.k[0][1])} · 22K: AED ${num(D.gold.k[1][1])}\n1 AED = ₹${num(FX.perAED.INR)} · Rs ${num(FX.perAED.PKR)} · ₱${num(FX.perAED.PHP)}\nSpecial 95: AED ${num(D.fuel.p[1][1])}/litre\nMore: https://uaedaily.net/`;
 }
 $("waBtn").addEventListener("click", async e => {
   e.preventDefault();
@@ -1212,7 +1212,7 @@ function renderTicker() {
     ["Gold 24K", aed(D.gold.k[0][1])], ["Gold 22K", aed(D.gold.k[1][1])],
     ["AED to INR", num(FX.perAED.INR)], ["AED to PKR", num(FX.perAED.PKR)], ["AED to PHP", num(FX.perAED.PHP)],
     ["Fajr · " + city[0], t12(PT[0][1])], ["Maghrib · " + city[0], t12(PT[4][1])],
-    ["Super 98", aed(D.fuel.p[0][1])], ["Diesel", aed(D.fuel.p[3][1])]
+    ["Special 95", aed(D.fuel.p[1][1])], ["Diesel", aed(D.fuel.p[3][1])]
   ].map(([a, b]) => `<span>${esc(a)}<b>${esc(b)}</b></span>`).join("");
   $("track").innerHTML = tk + tk;
 }
