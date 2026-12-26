@@ -114,7 +114,7 @@ addEventListener("load", () => { document.documentElement.classList.add("pics");
 </script>
   <div class="wrap">
     <div class="glass">
-      <label class="langsel" for="lang"><span aria-hidden="true">🌐</span><select id="lang" aria-label="Language"><option value="en">English</option></select></label>
+      <label class="langsel" for="lang"><span aria-hidden="true">🌐</span><select id="lang" aria-label="Language"><option value="en">English</option></select></label><span class="langgap" aria-hidden="true"></span>
       <span class="live"><i></i><span id="liveCity">Live in Dubai</span></span><span class="fresh" id="fresh" title="When the currency rate was last checked. Each section shows its own date and time."><i></i><b></b></span>
       <div class="clock" id="clock">--:--<small></small></div>
       <p class="date" id="today"></p>
@@ -1751,6 +1751,8 @@ if (lang !== "en") fetch("i18n.json").then(r => r.json()).then(({ T, P, S }) => 
 .langsel select{appearance:auto;border:0;background:transparent;color:#f3dca0;font:600 13px Manrope,sans-serif;padding:4px 2px;max-width:120px;cursor:pointer}
 .langsel select option{color:#000}
 .langsel select{min-height:0!important;height:auto!important;width:auto!important}
+/* keeps the update label clear of the language button: with a long city name it moves to the next line */
+@media(min-width:621px){.langgap{float:right;width:112px;height:16px}.hero .live{margin-right:8px}.hero .fresh{margin-left:0}}
 @media(max-width:620px){.langsel{position:static;display:inline-flex;width:fit-content;margin:0 0 10px}}
 .rtl p,.rtl h1,.rtl h2,.rtl h3,.rtl td,.rtl .hol div,.rtl .svcs a,.rtl .ra-t,.rtl .glass span,.rtl .glass b,.rtl .glass small,.rtl s-t,.rtl .stats strong + *{unicode-bidi:plaintext;text-align:start}
 .rtl .cd{unicode-bidi:isolate;direction:ltr}
