@@ -887,7 +887,7 @@ const FLAG = {
 const flag = c => `<svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[c] || `<rect width="30" height="20" rx="3" fill="#d4af6a"/><text x="15" y="14" text-anchor="middle" font-size="9" font-weight="700" fill="#1b1407" font-family="Manrope,sans-serif">${c}</text>`}</svg>`;
 
 // ---- City selector
-$("city").innerHTML = CITIES.map(([n]) => `<option${n === city[0] ? " selected" : ""}>${esc(n)}</option>`).join("");
+$("city").innerHTML = CITIES.map(([n]) => `<option value="${esc(n)}"${n === city[0] ? " selected" : ""}>${esc(n)}</option>`).join("");
 $("city").addEventListener("change", () => { city = CITIES.find(x => x[0] === $("city").value) || CITIES[0]; try { localStorage.setItem("uaedaily.city", city[0]); } catch (e) {} calcPrayers(); lastMin = -1; tick(); animateSun(); loadWeather(); renderTicker(); renderPost(); });
 
 function setSky(cur) { const night = cur < F || cur >= I; $("bgNight").style.opacity = night ? 1 : 0; $("bgDay").style.opacity = night ? 0 : 1; }
@@ -1116,6 +1116,7 @@ async function rateCard() {
   return c;
 }
 function shareSummary() {
+  if (TX) return ["UAE Daily", TX.t(dubai().label), goldLine(), fxLine(), TX.t(D.fuel.p[0][0]) + ": " + num(D.fuel.p[0][1]) + " " + TX.S.aed + " " + TX.S.litre, TX.S.more + ": " + siteUrl()].join("\n");
   return `UAE Daily · ${dubai().label}\nGold 24K: AED ${num(D.gold.k[0][1])} · 22K: AED ${num(D.gold.k[1][1])}\n1 AED = ₹${num(FX.perAED.INR)} · Rs ${num(FX.perAED.PKR)} · ₱${num(FX.perAED.PHP)}\nSuper 98: AED ${num(D.fuel.p[0][1])}/litre\nMore: https://uaedaily.net/`;
 }
 $("waBtn").addEventListener("click", async e => {
@@ -1128,7 +1129,7 @@ $("waBtn").addEventListener("click", async e => {
   const c = await rateCard(); const blob = await new Promise(r => c.toBlob(r, "image/png")); const url = URL.createObjectURL(blob);
   m.querySelector("img").src = url; const dl = m.querySelector('[data-a="dl"]'); dl.href = url; dl.download = "UAE-Daily-" + dubai().ymd + ".png";
   const file = new File([blob], "UAE-Daily-" + dubai().ymd + ".png", { type: "image/png" }), sb = m.querySelector('[data-a="share"]');
-  if (navigator.canShare && navigator.canShare({ files: [file] })) sb.onclick = () => navigator.share({ files: [file], text: "Today in the UAE · https://uaedaily.net/" }).catch(() => {});
+  if (navigator.canShare && navigator.canShare({ files: [file] })) sb.onclick = () => navigator.share({ files: [file], text: (TX ? TX.S.img : "Today in the UAE") + " · " + siteUrl() }).catch(() => {});
   else { sb.remove(); dl.classList.add("p"); }
 });
 // ---- Ramadan countdown and timetable (expected dates; moon sighting decides)
@@ -1405,9 +1406,28 @@ rUpd();
 
 // ---- Daily post
 let post = "";
+// Post in the chosen language: TX arrives from the language script once i18n.json has loaded; until then, or if it fails, the post is in English
+let TX = null;
+const siteUrl = () => "https://uaedaily.net/" + (TX ? "?lang=" + TX.lang : "");
+const ltr = v => TX && (TX.lang === "ur" || TX.lang === "ar") ? "\u200E" + v + "\u200E" : v; // keeps "5:38AM" and "23°C" in order in right-to-left text
+document.addEventListener("uaedaily:lang", e => { TX = e.detail; renderPost(); });
+function goldLine() { const { S } = TX; return S.gold + ": 24K " + num(D.gold.k[0][1]) + " | 22K " + num(D.gold.k[1][1]) + " " + S.aed; }
+function fxLine() { return "1 " + TX.S.aed + " = " + [["Indian rupee", "INR"], ["Pakistani rupee", "PKR"], ["Philippine peso", "PHP"]].map(([n, c]) => num(FX.perAED[c]) + " " + TX.t(n)).join(" | "); }
+function localPost() {
+  const { S, t } = TX;
+  return [
+    "UAE Daily", t(now.label), "",
+    goldLine(), fxLine(),
+    S.prayer + " (" + t(city[0]) + "): " + PT.filter(([n]) => n !== "Sunrise").map(([n, s]) => t(n) + " " + ltr(t12(s).replace(" ", ""))).join(" | "),
+    S.petrol + " (" + t(D.fuel.month.split(" ")[0]) + "): " + D.fuel.p.map(([n, v]) => t(n) + ": " + num(v)).join(" | "),
+    S.weather + " (" + t(WX.city) + "): " + S.high + " " + ltr(WX.days[0][1] + "°C") + " | " + S.low + " " + ltr(WX.days[0][2] + "°C") + " | " + t(WX.text), "",
+    S.tip + ": " + S.tips[now.wd < 0 ? 0 : now.wd],
+    S.foot, siteUrl()
+  ].join("\n");
+}
 function renderPost() {
   const prLine = PT.filter(([n]) => n !== "Sunrise").map(([n, s]) => n + " " + t12(s).replace(" ", "")).join(" | ");
-  post = [
+  post = TX ? localPost() : [
     "UAE Daily | " + now.label, "",
     "Gold (24K / 22K): " + aed(D.gold.k[0][1]) + " / " + num(D.gold.k[1][1]) + " per gram",
     "1 AED = INR " + num(FX.perAED.INR) + " | PKR " + num(FX.perAED.PKR) + " | PHP " + num(FX.perAED.PHP),
@@ -1415,13 +1435,13 @@ function renderPost() {
     "Petrol (" + D.fuel.month.split(" ")[0] + "): " + D.fuel.p.map(([n, v]) => n + " " + num(v)).join(" | "),
     "Weather (" + WX.city + "): " + WX.days[0][1] + "°C / " + WX.days[0][2] + "°C, " + WX.text.toLowerCase(), "",
     "Tip: " + TIPS[now.wd < 0 ? 0 : now.wd],
-    "Reference figures only. Shared via UAE Daily."
+    "Reference figures only. Shared via UAE Daily.", siteUrl()
   ].join("\n");
   $("postText").innerHTML = esc(post) + `<time>${esc(t12(pad2(now.h) + ":" + pad2(now.m)))}</time>`;
   const shareHref = "https://wa.me/?text=" + encodeURIComponent(post);
   $("waShare").href = shareHref; $("shareTop").href = shareHref; $("fab").href = shareHref;
 }
-$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(post); $("copied").textContent = "Copied"; } catch (e) { $("copied").textContent = "Select the text in the phone and copy it"; } });
+$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(post); $("copied").textContent = TX ? TX.S.copied : "Copied"; } catch (e) { $("copied").textContent = TX ? TX.S.manual : "Select the text in the phone and copy it"; } });
 renderPost();
 
 tick();
@@ -1549,7 +1569,7 @@ if (sel) {
     location.reload(); // setting location.href would not reload when the address has a #section
   });
 }
-if (lang !== "en") fetch("i18n.json").then(r => r.json()).then(({ T, P }) => {
+if (lang !== "en") fetch("i18n.json").then(r => r.json()).then(({ T, P, S }) => {
   const i = IDX[lang], D = new Map(T.map(r => [r[0], r[i + 1]])), PR = P.map(([re, t]) => [new RegExp(re), t[i]]);
   document.documentElement.lang = lang;
   if (lang === "ar" || lang === "ur") document.documentElement.classList.add("rtl");
@@ -1562,6 +1582,8 @@ if (lang !== "en") fetch("i18n.json").then(r => r.json()).then(({ T, P }) => {
     for (const [re, t] of PR) { const m = k.match(re); if (m) return s.replace(k, dir(t.replace(/\{(\d)\}/g, (_, n) => D.get(m[n]) || ltr(m[n])))); }
     return null;
   };
+  // Hand the share message its words (without the direction marks used on the page)
+  if (S && S[lang]) document.dispatchEvent(new CustomEvent("uaedaily:lang", { detail: { lang, S: S[lang], t: x => (tr(x) || x).replace(/[\u202A-\u202E\u2066-\u2069]/g, "") } }));
   const seen = new WeakMap();
   const doText = n => {
     const p = n.parentElement; if (!p || p.closest("script,style,#ml,svg,#postText,.wam,[data-no-tr]")) return;
@@ -1587,6 +1609,7 @@ if (lang !== "en") fetch("i18n.json").then(r => r.json()).then(({ T, P }) => {
 @media(max-width:620px){.langsel{position:static;display:inline-flex;width:fit-content;margin:0 0 10px}}
 .rtl p,.rtl h1,.rtl h2,.rtl h3,.rtl td,.rtl .hol div,.rtl .svcs a,.rtl .ra-t,.rtl .glass span,.rtl .glass b,.rtl .glass small,.rtl s-t,.rtl .stats strong + *{unicode-bidi:plaintext;text-align:start}
 .rtl .cd{unicode-bidi:isolate;direction:ltr}
+.rtl #postText{unicode-bidi:plaintext;text-align:start}
 </style>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>
