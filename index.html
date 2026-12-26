@@ -1542,7 +1542,12 @@ if (!L[lang]) lang = "en";
 const sel = document.getElementById("lang");
 if (sel) {
   sel.innerHTML = Object.entries(L).map(([k, v]) => `<option value="${k}"${k === lang ? " selected" : ""}>${v}</option>`).join("");
-  sel.addEventListener("change", () => { try { localStorage.setItem("uaedaily.lang", sel.value); } catch (e) {} const u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.pathname + u.search + u.hash; });
+  sel.addEventListener("change", () => {
+    const u = new URL(location.href); u.searchParams.delete("lang");
+    try { localStorage.setItem("uaedaily.lang", sel.value); } catch (e) { u.searchParams.set("lang", sel.value); } // no storage: keep the choice in the address
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+    location.reload(); // setting location.href would not reload when the address has a #section
+  });
 }
 if (lang !== "en") fetch("i18n.json").then(r => r.json()).then(({ T, P }) => {
   const i = IDX[lang], D = new Map(T.map(r => [r[0], r[i + 1]])), PR = P.map(([re, t]) => [new RegExp(re), t[i]]);
