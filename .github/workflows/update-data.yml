@@ -15,11 +15,11 @@ jobs:
         run: |
           cat > /tmp/t.mjs <<'EOF'
           const k = (process.env.K || "").trim();
-          console.log("CHK key set:", !!k, "| spaces inside:", /\s/.test(k), "| short:", k.length < 16);
-          const go = async u => { const r = await fetch("https://api.exchangerates.dev/v1/rates/" + u, { headers: { "X-API-Key": k } }); return r.status + " " + (await r.text()).split(k || "~~").join("[key]").replace(/\s+/g, " ").slice(0, 500); };
-          console.log("CHK now", new Date().toISOString());
-          console.log("CHK live AED:", await go("live/AED?symbols=INR"));
-          for (const c of ["AED","INR","PKR","PHP","BDT","NPR","LKR","EGP","EUR","GBP","SAR"]) console.log("CHK USD", c, await go("live/USD?symbols=" + c));
-          console.log("CHK latest AED:", await go("latest/AED?symbols=INR,PKR,PHP"));
+          const parts = [...new Set([k.replace(/\s+/g, ""), ...k.split(/[\s"':,=]+/)])].filter(x => x.length >= 12 && /^[\x21-\x7e]+$/.test(x));
+          console.log("CHK pieces separated by spaces:", k.split(/\s+/).length, "| line breaks:", /\n/.test(k), "| long pieces to try:", parts.length, "| non-English characters:", /[^\x00-\x7f]/.test(k), "| looks like a command or label:", /curl|key|http|bearer/i.test(k));
+          const go = async (x, u) => { const r = await fetch("https://api.exchangerates.dev/v1/rates/" + u, { headers: { "X-API-Key": x } }); let t = await r.text(); for (const y of [k, ...parts]) t = t.split(y).join("[key]"); return [r.status, t.replace(/\s+/g, " ").slice(0, 400)]; };
+          let good = null;
+          for (const [i, x] of parts.slice(0, 6).entries()) { const [st, t] = await go(x, "live/USD?symbols=INR"); console.log("CHK piece", i, i === 0 ? "(spaces removed)" : "", st, st === 200 ? "WORKS " + t : ""); if (st !== 401 && !good) good = x; }
+          if (good) { console.log("CHK live AED", ...(await go(good, "live/AED?symbols=INR"))); for (const c of ["AED","PKR","PHP","BDT","NPR","LKR","EGP"]) console.log("CHK", c, ...(await go(good, "live/USD?symbols=" + c))); }
           EOF
           node /tmp/t.mjs
