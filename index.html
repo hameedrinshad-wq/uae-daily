@@ -1553,10 +1553,13 @@ if (lang !== "en") fetch("i18n.json").then(r => r.json()).then(({ T, P }) => {
   const i = IDX[lang], D = new Map(T.map(r => [r[0], r[i + 1]])), PR = P.map(([re, t]) => [new RegExp(re), t[i]]);
   document.documentElement.lang = lang;
   if (lang === "ar" || lang === "ur") document.documentElement.classList.add("rtl");
+  // Arabic and Urdu: mark the text right-to-left so numbers and Latin codes stay in reading order inside left-to-right cards
+  const dir = i > 1 ? t => "\u202B" + t + "\u202C" : t => t;
+  const ltr = t => i > 1 && /[A-Za-z]/.test(t) ? "\u2066" + t + "\u2069" : t; // keeps "8 g" and "1:59 AM" together
   const tr = s => {
-    const k = s.trim(); if (!k || !/[A-Za-z]/.test(k)) return null;
-    if (D.has(k)) return s.replace(k, D.get(k));
-    for (const [re, t] of PR) { const m = k.match(re); if (m) return s.replace(k, t.replace(/\{(\d)\}/g, (_, n) => D.get(m[n]) || m[n])); }
+    const k = s.trim(); if (!k || !/[A-Za-z]/.test(k) || k[0] === "\u202B") return null;
+    if (D.has(k)) return s.replace(k, dir(D.get(k)));
+    for (const [re, t] of PR) { const m = k.match(re); if (m) return s.replace(k, dir(t.replace(/\{(\d)\}/g, (_, n) => D.get(m[n]) || ltr(m[n])))); }
     return null;
   };
   const seen = new WeakMap();
