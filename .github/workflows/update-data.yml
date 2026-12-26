@@ -1,36 +1,25 @@
-name: Update UAE Daily figures
-
+name: Update UAE Daily data
 on:
-  schedule:
-    # Dubai time (UTC+4): every 30 minutes from 5:17 to 6:47 AM, because GitHub often starts scheduled
-    # runs up to an hour late, so rates are fresh by 7 AM. Then hourly checks until 10:17 AM to catch the
-    # day's first gold rate, then 2:17 PM and 7:17 PM. Nothing is saved if nothing changed.
-    - cron: "47 1,2 * * *"
-    - cron: "17 1,2,3,4,5,6,10,15 * * *"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: silver-test
-  cancel-in-progress: false
-
+  group: fx-test
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Refresh saved figures
+      - name: Test currency key only
         env:
-          METALCHARTS_KEY: ${{ secrets.METALCHARTS_KEY }}
-        run: node scripts/update-data.mjs
-      - name: Build topic pages and sitemap
-        run: node scripts/build-pages.mjs
-      - name: Show result only
+          K: ${{ secrets.EXCHANGERATES_KEY }}
         run: |
-          grep -n "silver: {" index.html || echo "no silver figure"
+          cat > /tmp/t.mjs <<'EOF'
+          const k = (process.env.K || "").trim();
+          console.log("CHK key set:", !!k, "| spaces inside:", /\s/.test(k), "| short:", k.length < 16);
+          const go = async u => { const r = await fetch("https://api.exchangerates.dev/v1/rates/" + u, { headers: { "X-API-Key": k } }); return r.status + " " + (await r.text()).split(k || "~~").join("[key]").replace(/\s+/g, " ").slice(0, 500); };
+          console.log("CHK now", new Date().toISOString());
+          console.log("CHK live AED:", await go("live/AED?symbols=INR"));
+          for (const c of ["AED","INR","PKR","PHP","BDT","NPR","LKR","EGP","EUR","GBP","SAR"]) console.log("CHK USD", c, await go("live/USD?symbols=" + c));
+          console.log("CHK latest AED:", await go("latest/AED?symbols=INR,PKR,PHP"));
+          EOF
+          node /tmp/t.mjs
