@@ -912,13 +912,13 @@ const DECOR = {
   w: `<s-sunw></s-sunw><s-cld></s-cld><s-cld class="b"></s-cld>`
 };
 $("stats").innerHTML = [
-  ["#gold", "Gold 24K / gram", "sGold", "g"], ["#rates", "1 AED to Indian rupee", "sInr", "x"], ["#prayer", "Next prayer", "sPr", "p"], ["#fuel", "Super 98 / litre", "sFuel", "f"], ["#weather", "Weather in Dubai", "sWx", "w"]
+  ["#gold", "Gold 24K / gram", "sGold", "g"], ["#rates", "1 AED to Indian rupee", "sInr", "x"], ["#prayer", "Next prayer", "sPr", "p"], ["#fuel", "Special 95 / litre", "sFuel", "f"], ["#weather", "Weather in Dubai", "sWx", "w"]
 ].map(([h, l, id, k]) => `<a href="${h}" class="st st-${k}"><s-bg aria-hidden="true"></s-bg><s-ov aria-hidden="true"></s-ov>${DECOR[k]}<i class="si" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[id]}</svg></i><span id="${id}L">${esc(l)}</span><strong id="${id}"></strong><s-sub><s-t id="${id}S"></s-t>${k === "x" ? DECOR.xf : ""}</s-sub>${k === "p" ? `<s-bar aria-hidden="true"><s-fill id="sPrBar" style="width:0"></s-fill></s-bar>` : ""}<s-go aria-hidden="true">→</s-go></a>`).join("");
 $("sGold").textContent = aed(g24); $("sGold").classList.add("gshim");
 { const tr = D.gold.trend, ch = tr[tr.length - 1][1] - tr[0][1]; $("sGoldS").innerHTML = `22K ${esc(num(D.gold.k[1][1]))} <s-chip title="Change since ${esc(tr[0][0])}">${ch < 0 ? "▼" : "▲"} ${esc(num(Math.abs(ch)))} in 2 wks</s-chip>`; }
 goldSpark();
-{ const [, v, was] = D.fuel.p[0]; $("sFuelS").innerHTML = `Diesel ${esc(num(D.fuel.p[3][1]))} <s-chip>${v < was ? "▼" : "▲"} ${esc(num(Math.abs(v - was)))} vs ${esc(new Date(new Date(D.fuel.month + " 1").setMonth(new Date(D.fuel.month + " 1").getMonth() - 1)).toLocaleDateString("en-GB", { month: "short" }))}</s-chip>`; }
-rollTo($("sFuel"), aed(D.fuel.p[0][1]));
+{ const [, v, was] = D.fuel.p[1]; $("sFuelS").innerHTML = `Diesel ${esc(num(D.fuel.p[3][1]))} <s-chip>${v < was ? "▼" : "▲"} ${esc(num(Math.abs(v - was)))} vs ${esc(new Date(new Date(D.fuel.month + " 1").setMonth(new Date(D.fuel.month + " 1").getMonth() - 1)).toLocaleDateString("en-GB", { month: "short" }))}</s-chip>`; }
+rollTo($("sFuel"), aed(D.fuel.p[1][1]));
 function tick() {
   now = dubai();
   if (now.ymd + city[0] !== dayKey) { calcPrayers(); renderPost(); renderTicker(); }
@@ -1099,7 +1099,7 @@ async function rateCard() {
   const n = (v, d = 2) => num(v, d), chg = INRCHG !== null && Math.abs(INRCHG) >= 0.005 ? (INRCHG > 0 ? "  ▲" : "  ▼") + n(Math.abs(INRCHG)) : "";
   const rows = [["Gold 24K / gram", "AED " + n(D.gold.k[0][1]), "#f3dca0", "#e8b23a"], ["Gold 22K / gram", "AED " + n(D.gold.k[1][1]), "#f3dca0", "#e8b23a"],
     ["1 AED → Indian rupee", "₹" + n(FX.perAED.INR) + chg, "#9be8c2", "#2fbf7a"], ["1 AED → Pakistani rupee", "Rs " + n(FX.perAED.PKR), "#9be8c2", "#2fbf7a"],
-    ["1 AED → Philippine peso", "₱" + n(FX.perAED.PHP), "#9be8c2", "#2fbf7a"], ["Super 98 petrol / litre", "AED " + n(D.fuel.p[0][1]), "#ffc08f", "#e07b3a"],
+    ["1 AED → Philippine peso", "₱" + n(FX.perAED.PHP), "#9be8c2", "#2fbf7a"], ["Special 95 petrol / litre", "AED " + n(D.fuel.p[1][1]), "#ffc08f", "#e07b3a"],
     [city[0] + " weather", WX.now + "°C · " + WX.text, "#bfe9fb", "#3d93b3"]];
   x.fillStyle = "#9d978a"; x.font = `600 26px ${SAN}`; x.textAlign = "right"; x.fillText("uaedaily.net", 1004, 140); x.textAlign = "left";
   rows.forEach(([l, v, col, bar], i) => { const y = 286 + i * 106;
