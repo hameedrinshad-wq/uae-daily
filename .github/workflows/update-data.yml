@@ -1,25 +1,37 @@
-name: Update UAE Daily data
+name: Update UAE Daily figures
+
 on:
+  schedule:
+    # Every hour, so the currency rate follows the market. Extra runs at 5:47 and 6:47 AM Dubai time (UTC+4),
+    # because GitHub often starts scheduled runs up to an hour late. Nothing is saved if nothing changed.
+    - cron: "47 1,2 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: fx-test
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Test currency key only
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Refresh saved figures
         env:
-          K: ${{ secrets.EXCHANGERATES_KEY }}
+          METALCHARTS_KEY: ${{ secrets.METALCHARTS_KEY }}
+          EXCHANGERATES_KEY: ${{ secrets.EXCHANGERATES_KEY }}
+        run: node scripts/update-data.mjs
+      - name: Build topic pages and sitemap
+        run: node scripts/build-pages.mjs
+      - name: Show result only
         run: |
-          cat > /tmp/t.mjs <<'EOF'
-          const k = (process.env.K || "").trim();
-          const parts = [...new Set([k.replace(/\s+/g, ""), ...k.split(/[\s"':,=]+/)])].filter(x => x.length >= 12 && /^[\x21-\x7e]+$/.test(x));
-          console.log("CHK pieces separated by spaces:", k.split(/\s+/).length, "| line breaks:", /\n/.test(k), "| long pieces to try:", parts.length, "| non-English characters:", /[^\x00-\x7f]/.test(k), "| looks like a command or label:", /curl|key|http|bearer/i.test(k));
-          const go = async (x, u) => { const r = await fetch("https://api.exchangerates.dev/v1/rates/" + u, { headers: { "X-API-Key": x } }); let t = await r.text(); for (const y of [k, ...parts]) t = t.split(y).join("[key]"); return [r.status, t.replace(/\s+/g, " ").slice(0, 400)]; };
-          let good = null;
-          for (const [i, x] of parts.slice(0, 6).entries()) { const [st, t] = await go(x, "live/USD?symbols=INR"); console.log("CHK piece", i, i === 0 ? "(spaces removed)" : "", st, st === 200 ? "WORKS " + t : ""); if (st !== 401 && !good) good = x; }
-          if (good) { console.log("CHK live AED", ...(await go(good, "live/AED?symbols=INR"))); for (const c of ["AED","PKR","PHP","BDT","NPR","LKR","EGP"]) console.log("CHK", c, ...(await go(good, "live/USD?symbols=" + c))); }
-          EOF
-          node /tmp/t.mjs
+          grep -n "^  fx: " index.html | sed "s/^/CHK /"
+          grep -o "<p class=.lede.>.*" aed-to-inr/index.html gold-dubai-vs-india/index.html | sed "s/^/CHK /"
