@@ -119,12 +119,13 @@ if (!D.fx.at || !fxFresh(D.fx.at)) try {
 
 // ---- 3. Weather fallback for Dubai (open-meteo.com)
 try {
-  const j = await get("https://api.open-meteo.com/v1/forecast?latitude=25.2048&longitude=55.2708&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FDubai&forecast_days=7", "json");
+  const j = await get("https://api.open-meteo.com/v1/forecast?latitude=25.2048&longitude=55.2708&current=temperature_2m,weather_code,relative_humidity_2m&daily=uv_index_max,weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FDubai&forecast_days=7", "json");
   const W = c => c === 0 ? "Clear" : c <= 2 ? "Partly cloudy" : c === 3 ? "Cloudy" : c <= 48 ? "Fog" : c <= 67 ? "Rain" : c <= 79 ? "Cloudy" : c <= 82 ? "Showers" : c <= 86 ? "Cloudy" : "Thunderstorm";
   const days = j.daily.time.map((t, i) => [new Date(t + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), Math.round(j.daily.temperature_2m_max[i]), Math.round(j.daily.temperature_2m_min[i]), W(j.daily.weather_code[i])]);
-  const nowT = Math.round(j.current.temperature_2m);
+  const nowT = Math.round(j.current.temperature_2m), hum = Math.round(j.current.relative_humidity_2m), uv = Math.round(j.daily.uv_index_max?.[0]);
+  const at = now.toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).replace(/\s/g, " ");
   if (days.length !== 7 || days.some(d => !(d[1] > -5 && d[1] < 55 && d[2] > -10 && d[2] <= d[1])) || !(nowT > -5 && nowT < 55)) report.push("weather: odd forecast, kept");
-  else { D.weather = { asOf: `Saved Dubai forecast from ${wday} ${dD} ${mon3} ${dY}`, city: "Dubai", now: nowT, text: W(j.current.weather_code), days }; report.push(`weather: ${nowT}°C ${D.weather.text}`); }
+  else { D.weather = { asOf: `Saved Dubai forecast from ${wday} ${dD} ${mon3} ${dY}, ${at}`, city: "Dubai", now: nowT, text: W(j.current.weather_code), hum: hum >= 0 && hum <= 100 ? hum : -1, uv: uv >= 0 && uv <= 20 ? uv : -1, days }; report.push(`weather: ${nowT}°C ${D.weather.text}, humidity ${hum}%, UV ${uv}`); }
 } catch (e) { report.push("weather: " + e.message); }
 
 // ---- 4. Petrol (UAE Fuel Price Committee, via Khaleej Times' monthly announcement)
@@ -173,7 +174,7 @@ const block = `const D = {
   // Currency per 1 AED, refreshed about every hour. Keep this line valid JSON: open pages re-read it.
   fx: ${JSON.stringify(D.fx)},
   // Saved forecast, shown only when live weather can't load
-  weather: { asOf: ${q(D.weather.asOf)}, city: ${q(D.weather.city)}, now: ${D.weather.now}, text: ${q(D.weather.text)}, days: [${D.weather.days.map(([a, b, c, d]) => `[${q(a)}, ${b}, ${c}, ${q(d)}]`).join(", ")}] }
+  weather: { asOf: ${q(D.weather.asOf)}, city: ${q(D.weather.city)}, now: ${D.weather.now}, text: ${q(D.weather.text)}, hum: ${D.weather.hum ?? -1}, uv: ${D.weather.uv ?? -1}, days: [${D.weather.days.map(([a, b, c, d]) => `[${q(a)}, ${b}, ${c}, ${q(d)}]`).join(", ")}] }
 };`;
 const out = html.slice(0, start) + block + html.slice(end);
 new Function(block.replace("const D =", "return"))(); // must still parse

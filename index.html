@@ -1341,19 +1341,24 @@ function renderWeather() {
   rollTo($("sWx"), WX.now + "°C");
   $("sWxS").innerHTML = `${esc(WX.text)} <s-chip>High ${esc(WX.days[0][1])}° · Low ${esc(WX.days[0][2])}°</s-chip>`;
   sunRow();
-  $("wxNow").innerHTML = `<div><span style="font-weight:700">Now</span><br><strong>${esc(WX.now)}°</strong><p>${esc(WX.text)} · high ${esc(WX.days[0][1])}°, low ${esc(WX.days[0][2])}°</p>${WX.live && WX.hum >= 0 && WX.uv >= 0 ? `<div class="wxx"><span>Humidity ${esc(WX.hum)}%</span><span>UV index up to ${esc(WX.uv)}</span></div>` : ""}</div>${icon(WX.text)}`;
+  $("wxNow").innerHTML = `<div><span style="font-weight:700">Now</span><br><strong>${esc(WX.now)}°</strong><p>${esc(WX.text)} · high ${esc(WX.days[0][1])}°, low ${esc(WX.days[0][2])}°</p>${WX.hum >= 0 && WX.uv >= 0 ? `<div class="wxx"><span>Humidity ${esc(WX.hum)}%</span><span>UV index up to ${esc(WX.uv)}</span></div>` : ""}</div>${icon(WX.text)}`;
   const lo = Math.min(...WX.days.map(d => d[2])), hi = Math.max(...WX.days.map(d => d[1]));
   $("days").innerHTML = WX.days.map(([d, h, l, c], i) => `<div class="d"><span>${i ? esc(d) : "Today"}</span>${icon(c)}<small>${esc(l)}°</small><div class="rng"><i style="left:${((l - lo) / (hi - lo || 1) * 100).toFixed(0)}%;right:${(100 - (h - lo) / (hi - lo || 1) * 100).toFixed(0)}%"></i></div><b>${esc(h)}°</b></div>`).join("");
 }
-async function loadWeather() {
+async function loadWeather(again) {
   const c = city;
   try {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&current=temperature_2m,weather_code,relative_humidity_2m&daily=uv_index_max,weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FDubai&forecast_days=7`;
-    const j = await (await fetch(u, { signal: timeout(7000) })).json();
-    if (c !== city || !j.daily) return;
+    const res = await fetch(u, { signal: timeout(7000) }); if (!res.ok) throw new Error("HTTP " + res.status);
+    const j = await res.json();
+    if (c !== city) return;
+    if (!j.daily || !j.current) throw new Error("no forecast");
     const days = j.daily.time.map((t, i) => [new Date(t + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short" }), Math.round(j.daily.temperature_2m_max[i]), Math.round(j.daily.temperature_2m_min[i]), WCODE(j.daily.weather_code[i])]);
     WX = { city: c[0], asOf: "Live forecast", now: Math.round(j.current.temperature_2m), text: WCODE(j.current.weather_code), hum: Math.round(j.current.relative_humidity_2m), uv: Math.round((j.daily.uv_index_max || [])[0]), days, live: true };
   } catch (e) {
+    if (c !== city) return;
+    if (again !== true) setTimeout(() => { if (c === city) loadWeather(true); }, 4000); // one more try
+    if (WX.live && WX.city === c[0]) return; // keep the live forecast already on screen
     WX = { ...D.weather, asOf: c[0] === "Dubai" ? D.weather.asOf : D.weather.asOf + " (live " + c[0] + " forecast unavailable right now)", live: false };
   }
   renderWeather(); renderPost();
