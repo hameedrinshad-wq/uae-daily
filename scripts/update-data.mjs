@@ -44,7 +44,10 @@ try {
   else if (!near(k[0], prev24, 8)) report.push(`gold: 24K ${k[0]} too far from ${prev24}, kept`);
   else {
     D.gold.k = D.gold.k.map(([n], i) => [n, k[i]]);
-    D.gold.asOf = `${dD} ${mon3} ${dY}, ${session}`;
+    // Use the source's own "Updated 18:10 Dubai time" when it gives one, otherwise morning, afternoon or evening
+    const um = page.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").match(/Updated (\d{1,2}):(\d{2}) Dubai time/i), uh = um ? +um[1] : NaN;
+    const mins = +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(now) * 60 + now.getUTCMinutes();
+    D.gold.asOf = `${dD} ${mon3} ${dY}, ${uh < 24 && +um[2] < 60 && uh * 60 + +um[2] <= mins + 5 ? `${uh % 12 || 12}:${um[2]} ${uh < 12 ? "AM" : "PM"}` : session}`;
     const tr = D.gold.trend;
     if (tr.length && tr[tr.length - 1][0] === todayLabel) tr[tr.length - 1][1] = k[0]; else tr.push([todayLabel, k[0]]);
     D.gold.trend = tr.slice(-7);
@@ -99,7 +102,7 @@ function saveFx(src, rates, t, live) {
   let prev = D.fx.prev || null;
   if (live && D.fx.live && D.fx.at.slice(0, 10) < day) prev = [D.fx.at.slice(0, 10), was];
   if (!live) prev = null;
-  D.fx = { asOf: "Rates as of " + stamp(t), at: t.toISOString(), live, prev, perAED: Object.fromEntries(FXC.map(c => [c, +rates[c].toFixed(5)])) };
+  D.fx = { asOf: "Rates as of " + stamp(t), at: t.toISOString(), checked: now.toISOString(), live, prev, perAED: Object.fromEntries(FXC.map(c => [c, +rates[c].toFixed(5)])) };
   report.push(`fx (${src}): INR ${was.toFixed(3)} -> ${rates.INR.toFixed(3)}, ${D.fx.asOf}`);
 }
 try {
@@ -136,7 +139,7 @@ async function fuelFor(mi, y) {
       const t = (await get(u)).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
       const pick = re => { const m = t.match(re); return m ? +m[1] : NaN; };
       const v = [pick(/Super 98[^.]{0,80}?Dh\s?(\d\.\d{2})/i), pick(/Special 95[^.]{0,80}?Dh\s?(\d\.\d{2})/i), pick(/E-Plus 91?[^.]{0,80}?Dh\s?(\d\.\d{2})/i), pick(/Diesel[^.]{0,80}?Dh\s?(\d\.\d{2})/i)];
-      if (v.every(x => x >= 2 && x <= 5) && v[0] > v[1] && v[1] > v[2]) return v;
+      if (v.every(x => x >= 1 && x <= 9) && v[0] > v[1] && v[1] > v[2]) return v;
     } catch (e) { /* try next */ }
   }
   return null;
@@ -156,7 +159,7 @@ try {
   } else if (dD >= 25) {
     const nm = (dM + 1) % 12, ny = nm === 0 ? dY + 1 : dY;
     const v = await fuelFor(nm, ny);
-    if (v) { D.fuel.next = `${MONTHS[nm]} prices announced: Super 98 AED ${f2(v[0])} a litre from 1 ${MONTHS[nm]}`; report.push(`fuel: ${MONTHS[nm]} announced, Super 98 ${f2(v[0])}`); }
+    if (v) { D.fuel.next = `${MONTHS[nm]} prices announced: Special 95 AED ${f2(v[1])} a litre from 1 ${MONTHS[nm]}`; report.push(`fuel: ${MONTHS[nm]} announced, Super 98 ${f2(v[0])}`); }
     else report.push(`fuel: ${MONTHS[nm]} not announced yet`);
   } else report.push("fuel: no change this month");
 } catch (e) { report.push("fuel: " + e.message); }

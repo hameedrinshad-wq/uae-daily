@@ -139,7 +139,7 @@ ${faq.length ? `<h2>Questions people ask</h2><div class="faq">${faq.map(([q, a])
 <h2>More from UAE Daily</h2>
 <div class="more">${MORE()}</div>
 </main>
-<footer>UAE Daily is a free information site for people living in the UAE. Figures are for reference only; check with your exchange house, jeweller, mosque or the relevant authority before acting on them.<br><a href="/about/">About</a> · ${CONTACT_EMAIL ? '<a href="/contact/">Contact</a> · ' : ""}<a href="/privacy/">Privacy</a></footer>
+<footer>UAE Daily is a free information site for people living in the UAE. Figures are for reference only; check with your exchange house, jeweller, mosque or the relevant authority before acting on them.<br>UAE Daily is an independent informational platform and is not affiliated with, endorsed by or operated by the UAE Government or any government authority. Users should verify important information directly with the relevant official authorities.<br><a href="/about/">About</a> · ${CONTACT_EMAIL ? '<a href="/contact/">Contact</a> · ' : ""}<a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer>
 <script data-goatcounter="https://uaedaily.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
@@ -390,7 +390,7 @@ for (const [cname, lat, lng] of CITIES) {
 // The Contact page and its links appear once CONTACT_EMAIL (top of this file) is filled in.
 // The footer in index.html has its own Contact link.
 // Change INFO_DATE when the wording of these pages changes.
-const INFO_DATE = { updated: "26 Dec 2026", modified: "2026-12-26" };
+const INFO_DATE = { updated: "27 Dec 2026", modified: "2026-12-27" };
 const mail = `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`;
 page({
   path: "/about/", ...INFO_DATE,
@@ -438,7 +438,7 @@ page({
   h1: "Privacy policy",
   lede: "UAE Daily has no accounts and does not ask for your name, phone number or location. This page explains what happens when you visit.",
   body: `<h2>Saved in your own browser</h2>
-<p>Your chosen city, language, currency rate alert and whether you closed the install message are saved in your browser, on your device. They are not sent to us. An offline copy of the page may also be saved. Clearing this site's data in your browser removes all of it.</p>
+<p>Your chosen city, language, currency rate alert and whether you closed the install message are saved in your browser, on your device. They are not sent to us. An offline copy of the page may also be saved. The “Clear my saved settings” button at the bottom of the main page removes all of it, and so does clearing this site's data in your browser.</p>
 <h2>Expiry reminders</h2>
 <p>The document type and date you enter are not sent to UAE Daily or stored by us. If you choose Google Calendar or Outlook, the reminder details are passed to that service when you open its link.</p>
 <h2>Gratuity calculator</h2>
@@ -471,9 +471,40 @@ ${CONTACT_EMAIL ? `<h2>If you email us</h2>
 <p>${CONTACT_EMAIL ? 'Ask anything through the <a href="/contact/">contact page</a>. ' : ""}When this policy changes, the date at the top changes too.</p>`
 });
 
+page({
+  path: "/terms/", ...INFO_DATE,
+  title: "Terms and Disclaimer | UAE Daily",
+  desc: "What you can expect from UAE Daily: reference figures only, no financial advice, no link to the UAE Government, and how to report a mistake.",
+  h1: "Terms and disclaimer",
+  lede: "Please read this before you rely on a figure from this site. By using UAE Daily you accept these terms.",
+  body: `<h2>Not a government website</h2>
+<p>UAE Daily is an independent informational platform and is not affiliated with, endorsed by or operated by the UAE Government or any government authority. Users should verify important information directly with the relevant official authorities.</p>
+<p>Links to government websites are there to help you reach the official service. We cannot see or handle your visa, Emirates ID, fine or labour case.</p>
+<h2>Figures are for reference only</h2>
+<p>We take care to show correct figures, but they can be late, incomplete or wrong. Each section shows its own date or time. If a new figure cannot be collected, the last saved one stays in place, and the main page shows a warning when gold, currency, petrol or weather figures become old.</p>
+<ul>
+<li><strong>Gold and silver:</strong> jewellers set their own prices and add making charges and VAT. The silver price is a world market price, not a shop price.</li>
+<li><strong>Currency:</strong> we show mid-market rates. Banks and exchange houses use their own rates and fees, so you will normally receive less.</li>
+<li><strong>Prayer times:</strong> these are calculated and can differ by a minute or more. Follow your mosque or the official Awqaf timings.</li>
+<li><strong>Parking, Salik and metro:</strong> we show the usual timings. They can change for holidays, Ramadan and events, so check the sign or the operator.</li>
+<li><strong>Holidays and Ramadan:</strong> Islamic dates depend on the moon and are expected dates until they are announced.</li>
+<li><strong>Gratuity calculator:</strong> the result is an estimate, not legal advice. Your contract and MOHRE decide the final amount.</li>
+</ul>
+<h2>No financial advice</h2>
+<p>Nothing on this site is investment, financial, legal or tax advice, or a suggestion to buy, sell or exchange gold or currency. Please check with a licensed professional before making a decision about money.</p>
+<h2>Our responsibility</h2>
+<p>The site is free and provided as it is. As far as the law allows, we are not responsible for a loss that comes from relying on its figures, or from the site being unavailable.</p>
+<h2>Copyright and sources</h2>
+<p>You may share our images and messages with family, friends and groups. Please do not copy the site or collect its figures automatically for another service. Figures and names that belong to other organisations remain theirs, and the <a href="/about/">About page</a> lists where each figure comes from. If you believe something here uses your work without permission, please ${CONTACT_EMAIL ? '<a href="/contact/">contact us</a>' : "tell us"} and we will look into it.</p>
+<h2>Report a mistake</h2>
+<p>${CONTACT_EMAIL ? 'Tell us through the <a href="/contact/">contact page</a>. ' : ""}Please include the figure, the time you saw it and the correct figure if you have it.</p>
+<h2>Changes</h2>
+<p>We may change these terms. The date at the top shows the latest version. See also our <a href="/privacy/">privacy policy</a>.</p>`
+});
+
 // ================= SITEMAP =================
 // keep pages built on earlier runs (e.g. a currency whose live rate failed today) in the sitemap
-const ALL = ["/gold-rate-dubai/", ...Object.keys(CUR).map(c => `/aed-to-${c.toLowerCase()}/`), "/petrol-price-uae/", ...CITIES.map(c => `/prayer-times-${slug(c[0])}/`), "/uae-public-holidays-2027/", "/ramadan-2027-uae/", "/gold-dubai-vs-india/", "/silver-price-aed/", "/gratuity-calculator-uae/", "/about/", "/contact/", "/privacy/"];
+const ALL = ["/gold-rate-dubai/", ...Object.keys(CUR).map(c => `/aed-to-${c.toLowerCase()}/`), "/petrol-price-uae/", ...CITIES.map(c => `/prayer-times-${slug(c[0])}/`), "/uae-public-holidays-2027/", "/ramadan-2027-uae/", "/gold-dubai-vs-india/", "/silver-price-aed/", "/gratuity-calculator-uae/", "/about/", "/contact/", "/privacy/", "/terms/"];
 const urls = ["/", ...ALL.filter(u => PAGES.includes(u) || existsSync(u.replace(/^\/|\/$/g, "") + "/index.html"))];
 writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

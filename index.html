@@ -15,10 +15,17 @@
 <meta name="msvalidate.01" content="9BCB1AE2D32FD7FBDC95D2FD107BCE50">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='15' fill='%23e8b23a'/%3E%3Cpath d='M5 21h20M8 21v-6h3v6M13 21V8l2-3 2 3v13M19 21v-8h3v8' stroke='%23073f45' stroke-width='2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+// Load the right sky picture first: night between about Isha and Fajr in Dubai, otherwise day. The other one follows once the page is up.
+(() => { const h = (new Date().getUTCHours() + 4) % 24; self.SKY0 = h >= 19 || h < 6 ? "night" : "day";
+  const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = "/img/hero-" + SKY0 + "-1600.webp"; l.fetchPriority = "high"; document.head.append(l); })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#081517);--ink:light-dark(#0f2729,#e8f1ef);--mut:light-dark(#4a6365,#9db5b3);--teal:#0b5c63;--deep:light-dark(#073f45,#05292d);--sand:light-dark(#f6ead2,#11211f);--card:light-dark(#ffffff,#0f1f21);--line:light-dark(#e7dcc5,#21383a);--gold:#e8b23a;--acc:#e4572e}
+html{--pic-mosque:none;--pic-trails:none;--pic-hero-night:none}html.pics{--pic-mosque:url(/img/mosque-1600.webp);--pic-trails:url(/img/trails-1600.webp);--pic-hero-night:url(/img/hero-night-1600.webp)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -99,11 +106,16 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 @keyframes shim{50%{transform:translateX(18px);opacity:.5}}
 </style>
 <header class="band hero" id="top">
-  <div class="scene" aria-hidden="true"><img id="bgDay" src="/img/hero-day-1600.jpg" alt=""><img id="bgNight" src="/img/hero-night-1600.jpg" alt=""></div>
+  <div class="scene" aria-hidden="true"><img id="bgDay" data-src="/img/hero-day-1600.webp" alt=""><img id="bgNight" data-src="/img/hero-night-1600.webp" alt=""></div>
+<script>
+const skyLoad = e => { if (e.dataset.src) { e.src = e.dataset.src; e.removeAttribute("data-src"); } };
+skyLoad(document.getElementById(SKY0 === "night" ? "bgNight" : "bgDay"));
+addEventListener("load", () => { document.documentElement.classList.add("pics"); setTimeout(() => document.querySelectorAll(".scene img").forEach(skyLoad), 60000); }); // the other sky is only needed if the page stays open
+</script>
   <div class="wrap">
     <div class="glass">
       <label class="langsel" for="lang"><span aria-hidden="true">🌐</span><select id="lang" aria-label="Language"><option value="en">English</option></select></label>
-      <span class="live"><i></i><span id="liveCity">Live in Dubai</span></span><span class="fresh" id="fresh" title="Live figures on this page refresh by themselves every 30 minutes"><i></i><b>Updated just now</b></span>
+      <span class="live"><i></i><span id="liveCity">Live in Dubai</span></span><span class="fresh" id="fresh" title="When the currency rate was last checked. Each section shows its own date and time."><i></i><b></b></span>
       <div class="clock" id="clock">--:--<small></small></div>
       <p class="date" id="today"></p>
       <p class="greet" id="greet"></p>
@@ -230,9 +242,9 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 <section class="band" id="gold">
   <div class="wrap">
     <h2>Gold rate in Dubai</h2>
-    <p class="sub" id="goldAsOf"></p>
+    <p class="sub" id="goldAsOf"></p><p class="oldw" id="goldOld" hidden>These figures may be out of date. We could not get a newer update.</p>
     <div class="goldgrid">
-      <figure class="goldpic"><img src="/img/gold-1600.jpg" alt="Close-up of shining gold"><figcaption><span>24K gold today</span><strong id="gpPrice" class="gshim"></strong><small>per gram, Dubai</small></figcaption></figure>
+      <figure class="goldpic"><img src="/img/gold-1600.webp" alt="Close-up of shining gold" loading="lazy" decoding="async"><figcaption><span>24K gold today</span><strong id="gpPrice" class="gshim"></strong><small>per gram, Dubai</small></figcaption></figure>
       <div class="card">
         <div class="krows" id="krows" role="radiogroup" aria-label="Karat"></div>
         <p class="note" style="margin:10px 0 0">AED per gram, retail rate before making charges and 5% VAT. Tap a karat to use it below.</p>
@@ -283,7 +295,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 <section class="band" id="rates">
   <div class="wrap">
     <h2>Currency converter</h2>
-    <p class="sub" id="fxAsOf"></p>
+    <p class="sub" id="fxAsOf"></p><p class="oldw" id="fxOld" hidden>These figures may be out of date. We could not get a newer update.</p>
     <div class="convbox">
       <div class="conv">
         <div class="amt"><label for="amt">Amount</label><input id="amt" type="number" inputmode="decimal" min="0" step="any" value="1000"></div>
@@ -304,7 +316,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 </section>
 
 <style>
-#prayer{background:linear-gradient(180deg,rgba(8,20,26,.15),rgba(8,20,26,.2) 35%,rgba(8,20,26,.85) 62%),url(/img/mosque-1600.jpg) center top/100% auto no-repeat,#0d1419;color:#fff;padding-top:clamp(150px,24vw,330px)}
+#prayer{background:linear-gradient(180deg,rgba(8,20,26,.15),rgba(8,20,26,.2) 35%,rgba(8,20,26,.85) 62%),var(--pic-mosque) center top/100% auto no-repeat,#0d1419;color:#fff;padding-top:clamp(150px,24vw,330px)}
 @media(max-width:700px){#prayer{background-size:auto 340px,auto}}
 .p{color:var(--ink)}
 #prayer .sub{color:#e3ece9}
@@ -329,7 +341,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 </section>
 
 <style>
-#fuel{background:linear-gradient(180deg,rgba(6,14,16,.55),rgba(6,14,16,.82)),url(/img/trails-1600.jpg) center/cover;color:#fff}
+#fuel{background:linear-gradient(180deg,rgba(6,14,16,.55),rgba(6,14,16,.82)),var(--pic-trails) center/cover;color:#fff}
 #fuel .sub,#fuel .note{color:#d5e2e0}
 .g{color:var(--ink)}
 .gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:26px}
@@ -354,7 +366,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 <section class="band" id="fuel">
   <div class="wrap">
     <h2 id="fuelTitle"></h2>
-    <p class="sub" id="fuelAsOf"></p>
+    <p class="sub" id="fuelAsOf"></p><p class="oldw" id="fuelOld" hidden>These figures may be out of date. We could not get a newer update.</p>
     <div class="gauges" id="gauges"></div>
     <p class="note" style="margin-top:12px">Solid needle: this month. Dashed needle: last month. Dial runs from AED 0 to 5 per litre.</p>
   </div>
@@ -379,7 +391,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 <section class="band" id="weather">
   <div class="wrap">
     <h2 id="wxTitle">Dubai weather</h2>
-    <p class="sub" id="wxAsOf"></p>
+    <p class="sub" id="wxAsOf"></p><p class="oldw" id="wxOld" hidden>These figures may be out of date. We could not get a newer update.</p>
     <div class="wx">
       <div class="now-wx" id="wxNow"></div>
       <div class="days" id="days"></div>
@@ -415,7 +427,7 @@ nav .btn{min-height:40px;padding:8px 16px;font-size:14px;flex:none}
 </section>
 
 <style>
-#reminder{background:linear-gradient(90deg,rgba(4,18,20,.95),rgba(4,18,20,.72)),url(/img/hero-night-1600.jpg) center/cover}
+#reminder{background:linear-gradient(90deg,rgba(4,18,20,.95),rgba(4,18,20,.72)),var(--pic-hero-night) center/cover}
 .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
 @media(max-width:880px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 .fields{display:grid;gap:14px}
@@ -517,13 +529,13 @@ footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr
 footer h3{font-size:16px;color:#fff;margin-bottom:10px}
 footer p{margin:0 0 6px}
 </style>
-<a class="fab" id="fab" href="#post"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share today</span></a>
+<a class="fab" id="fab" href="#post" aria-label="Share today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share today</span></a>
 <footer class="band">
   <div class="wrap">
-    <div><h3>UAE <span style="color:var(--gold)">Daily</span></h3><p>A free information page for people living in the UAE.</p><p>Not affiliated with any government entity. No services are sold here.</p></div>
+    <div><h3>UAE <span style="color:var(--gold)">Daily</span></h3><p>A free information page for people living in the UAE.</p><p>No services are sold here.</p></div>
     <div><h3>Where the numbers come from</h3><p>Currency: <span id="fxSrc">mid-market reference rates</span></p><p>Gold: Dubai Jewellery Group retail rate, updated daily</p><p>Prayer times: calculated with the UAE method; confirm on the official <a href="https://www.awqaf.gov.ae" target="_blank" rel="noopener" style="color:var(--gold)">Awqaf</a> app</p><p>Petrol: UAE Fuel Price Committee</p><p>Weather: <a href="https://open-meteo.com" target="_blank" rel="noopener" style="color:var(--gold)">Weather data by Open-Meteo.com</a></p></div>
-    <div><h3>Quick pages</h3><p><a href="/gold-rate-dubai/">Gold rate in Dubai</a> · <a href="/aed-to-inr/">AED to INR</a> · <a href="/aed-to-pkr/">AED to PKR</a> · <a href="/aed-to-php/">AED to PHP</a> · <a href="/aed-to-bdt/">AED to BDT</a> · <a href="/aed-to-npr/">AED to NPR</a> · <a href="/aed-to-lkr/">AED to LKR</a> · <a href="/aed-to-egp/">AED to EGP</a></p><p>Prayer times: <a href="/prayer-times-dubai/">Dubai</a> · <a href="/prayer-times-abu-dhabi/">Abu Dhabi</a> · <a href="/prayer-times-sharjah/">Sharjah</a> · <a href="/prayer-times-ajman/">Ajman</a> · <a href="/prayer-times-umm-al-quwain/">Umm Al Quwain</a> · <a href="/prayer-times-ras-al-khaimah/">Ras Al Khaimah</a> · <a href="/prayer-times-fujairah/">Fujairah</a> · <a href="/prayer-times-al-ain/">Al Ain</a></p><p><a href="/petrol-price-uae/">Petrol price UAE</a> · <a href="/uae-public-holidays-2027/">UAE holidays 2027</a> · <a href="/ramadan-2027-uae/">Ramadan 2027</a></p><p><a href="/gold-dubai-vs-india/">Gold: Dubai vs India</a> · <a href="/silver-price-aed/">Silver price</a> · <a href="/gratuity-calculator-uae/">Gratuity calculator</a></p><p><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a></p></div>
-    <div><h3>Please note</h3><p>All figures are for reference only and may change during the day. Check with your exchange house, jeweller, mosque or the relevant authority before acting on them.</p></div>
+    <div><h3>Quick pages</h3><p><a href="/gold-rate-dubai/">Gold rate in Dubai</a> · <a href="/aed-to-inr/">AED to INR</a> · <a href="/aed-to-pkr/">AED to PKR</a> · <a href="/aed-to-php/">AED to PHP</a> · <a href="/aed-to-bdt/">AED to BDT</a> · <a href="/aed-to-npr/">AED to NPR</a> · <a href="/aed-to-lkr/">AED to LKR</a> · <a href="/aed-to-egp/">AED to EGP</a></p><p>Prayer times: <a href="/prayer-times-dubai/">Dubai</a> · <a href="/prayer-times-abu-dhabi/">Abu Dhabi</a> · <a href="/prayer-times-sharjah/">Sharjah</a> · <a href="/prayer-times-ajman/">Ajman</a> · <a href="/prayer-times-umm-al-quwain/">Umm Al Quwain</a> · <a href="/prayer-times-ras-al-khaimah/">Ras Al Khaimah</a> · <a href="/prayer-times-fujairah/">Fujairah</a> · <a href="/prayer-times-al-ain/">Al Ain</a></p><p><a href="/petrol-price-uae/">Petrol price UAE</a> · <a href="/uae-public-holidays-2027/">UAE holidays 2027</a> · <a href="/ramadan-2027-uae/">Ramadan 2027</a></p><p><a href="/gold-dubai-vs-india/">Gold: Dubai vs India</a> · <a href="/silver-price-aed/">Silver price</a> · <a href="/gratuity-calculator-uae/">Gratuity calculator</a></p><p><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p></div>
+    <div><h3>Please note</h3><p>All figures are for reference only and may change during the day. Check with your exchange house, jeweller, mosque or the relevant authority before acting on them.</p><p>UAE Daily is an independent informational platform and is not affiliated with, endorsed by or operated by the UAE Government or any government authority. Users should verify important information directly with the relevant official authorities.</p><p><button type="button" class="clr" id="clr">Clear my saved settings</button></p></div>
   </div>
 </footer>
 
@@ -584,14 +596,14 @@ nav{background:rgba(4,18,20,.88);backdrop-filter:blur(14px);-webkit-backdrop-fil
 .fxc{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink)}
 .fxc strong{font-family:"Cormorant Garamond",serif;font-size:32px}
 .fxc small{border-color:var(--line)}
-#prayer{background:linear-gradient(180deg,rgba(6,25,27,.1),rgba(6,25,27,.25) 35%,rgba(6,25,27,.92) 62%),url(/img/mosque-1600.jpg) center top/100% auto no-repeat,#06191b}
+#prayer{background:linear-gradient(180deg,rgba(6,25,27,.1),rgba(6,25,27,.25) 35%,rgba(6,25,27,.92) 62%),var(--pic-mosque) center top/100% auto no-repeat,#06191b}
 .arcwrap{background:rgba(4,18,20,.78);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .p{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink)}
 .p span{color:var(--mut)}
 .p strong{font-family:"Cormorant Garamond",serif;font-size:clamp(26px,2.6vw,32px)}
 .p.next{background:var(--goldg);color:#1b1407;box-shadow:0 18px 34px -18px rgba(212,175,106,.8)}
 .p.next span,.p em{color:#3d2e0e}
-#fuel{background:linear-gradient(180deg,rgba(4,18,20,.6),rgba(4,18,20,.88)),url(/img/trails-1600.jpg) center/cover}
+#fuel{background:linear-gradient(180deg,rgba(4,18,20,.6),rgba(4,18,20,.88)),var(--pic-trails) center/cover}
 .g{background:rgba(4,18,20,.74);border:1px solid var(--line);color:var(--ink);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .g::before{height:2px}
 .g h3{font-size:22px}
@@ -713,7 +725,7 @@ s-ov{position:absolute;inset:0;z-index:-2}
 .stats a.st .si{z-index:2;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 /* gold */
 .st-g{border-color:rgba(232,196,120,.6)!important}
-.st-g s-bg{background-image:url(/img/gold-1600.jpg)}
+.st-g s-bg{background-image:url(/img/gold-800.webp)}
 .st-g s-ov{background:linear-gradient(105deg,rgba(24,14,2,.93) 0%,rgba(24,14,2,.72) 55%,rgba(24,14,2,.3))}
 .st-g>span{color:#f1d9a0!important}
 .st-g::after{content:"";position:absolute;z-index:-1;top:-30%;bottom:-30%;width:70px;left:-120px;background:linear-gradient(90deg,transparent,rgba(255,240,200,.28),transparent);transform:skewX(-20deg);animation:stsweep 5s ease-in-out infinite}
@@ -722,7 +734,7 @@ s-spk{position:absolute;z-index:-1;width:16px;height:16px;opacity:0;background:r
 @keyframes spk{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%,55%{opacity:1;transform:scale(1) rotate(45deg)}}
 /* currency */
 .st-x{border-color:rgba(96,210,156,.55)!important}
-.st-x s-bg{background-image:url(/img/money-1600.jpg);background-position:75% 65%}
+.st-x s-bg{background-image:url(/img/money-800.webp);background-position:75% 65%}
 .st-x s-ov{background:linear-gradient(105deg,rgba(3,30,22,.95) 0%,rgba(3,30,22,.74) 55%,rgba(3,30,22,.28))}
 .st-x>span{color:#a9e6c9!important}
 .st-x .si{border-color:rgba(130,225,175,.6)!important}.st-x .si svg{stroke:#9be8c2!important}
@@ -736,7 +748,7 @@ s-flags .coin{animation:hop 2.4s ease-in-out infinite}
 @media(max-width:520px){s-flags{display:none}s-sub{font-size:11.5px}s-chip{font-size:11px;padding:1px 7px}}
 /* prayer */
 .st-p{border-color:rgba(176,166,255,.55)!important;color:#fff!important}
-.st-p s-bg{background-image:url(/img/mosque-1600.jpg);background-position:center 72%}
+.st-p s-bg{background-image:url(/img/mosque-800.webp);background-position:center 72%}
 .st-p s-ov{background:linear-gradient(105deg,rgba(16,13,48,.93) 0%,rgba(16,13,48,.62) 55%,rgba(16,13,48,.2))}
 .st-p>span{color:#d4cfff!important}
 .st-p .si{border-color:rgba(214,208,255,.6)!important;animation:moon 3.2s ease-in-out infinite}.st-p .si svg{stroke:#fff3c4!important;fill:rgba(255,243,196,.25)!important}
@@ -745,7 +757,7 @@ s-star{position:absolute;z-index:-1;width:3px;height:3px;border-radius:50%;backg
 @keyframes tw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
 /* petrol */
 .st-f{border-color:rgba(255,146,76,.55)!important}
-.st-f s-bg{background-image:url(/img/trails-1600.jpg)}
+.st-f s-bg{background-image:url(/img/trails-800.webp)}
 .st-f s-ov{background:linear-gradient(105deg,rgba(28,9,4,.93) 0%,rgba(28,9,4,.66) 55%,rgba(28,9,4,.25))}
 .st-f>span{color:#ffcfae!important}
 .st-f .si{border-color:rgba(255,168,108,.6)!important}.st-f .si svg{stroke:#ffb27a!important}
@@ -786,8 +798,10 @@ s-chip.dn{background:rgba(255,120,100,.14)!important;color:#ffb4a6!important;bor
 s-chip .sm{display:none}
 @media(max-width:520px){.evt{font-size:13px}.evt small{display:none}.hero .date .hj{display:block}.hero .date .hj i{display:none}s-chip .lg{display:none}s-chip .sm{display:inline}}
 /* Fresh badge, gold trend line, sun times, share image, holidays */
+footer .clr{background:none;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:8px 16px;font:600 14px Manrope,sans-serif;cursor:pointer}
 .fresh{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:12px;color:#bfe9d2;background:rgba(70,200,130,.12);border:1px solid rgba(130,225,175,.35);vertical-align:middle}
-.fresh b{font-weight:600}
+.fresh b{font-weight:600}.fresh.old{color:#f6d9a8;background:rgba(230,160,60,.14);border-color:rgba(240,190,110,.45)}.fresh.old i{background:#f0b04e}
+.oldw{display:inline-block;margin:10px 0 0;padding:6px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#f6d9a8;background:rgba(230,160,60,.14);border:1px solid rgba(240,190,110,.45)}.oldw[hidden]{display:none}
 .fresh i{width:7px;height:7px;border-radius:50%;background:#58d68d;animation:frp 2.4s ease-out infinite}
 @keyframes frp{0%{box-shadow:0 0 0 0 rgba(88,214,141,.6)}70%,100%{box-shadow:0 0 0 7px rgba(88,214,141,0)}}
 s-spark{position:absolute;left:0;right:0;bottom:0;height:40%;z-index:-1;pointer-events:none;display:block}
@@ -860,7 +874,7 @@ const D = {
   silver: { asOf: "26 Dec 2026", time: "2026-12-26T18:55:12.201Z", checked: "2026-12-26T18:55:23.310Z", g: 5.0134, trend: [["25 Dec", 5.01], ["26 Dec", 5.01]] },
   fuel: { month: "December 2026", next: "January prices are announced at the end of December", p: [["Super 98", 3.28, 4.16, "#f2d896"], ["Special 95", 3.16, 4.04, "#d4af6a"], ["E-Plus 91", 3.09, 3.97, "#b38c48"], ["Diesel", 4.24, 4.75, "#8c6f3c"]] },
   // Currency per 1 AED, refreshed about every hour. Keep this line valid JSON: open pages re-read it.
-  fx: {"asOf":"Rates as of 26 Dec 2026, 1:59 AM","at":"2026-12-25T21:59:59.000Z","live":true,"prev":null,"perAED":{"INR":25.27856,"PKR":75.15655,"PHP":17.44412,"BDT":33.95032,"NPR":40.44164,"LKR":90.68165,"EGP":14.67392,"USD":0.27229,"EUR":0.25425,"GBP":0.21331}},
+  fx: {"asOf":"Rates as of 26 Dec 2026, 1:59 AM","at":"2026-12-25T21:59:59.000Z","checked":"2026-12-26T18:55:26.789Z","live":true,"prev":null,"perAED":{"INR":25.27856,"PKR":75.15655,"PHP":17.44412,"BDT":33.95032,"NPR":40.44164,"LKR":90.68165,"EGP":14.67392,"USD":0.27229,"EUR":0.25425,"GBP":0.21331}},
   // Saved forecast, shown only when live weather can't load
   weather: { asOf: "Saved Dubai forecast from Sat 26 Dec 2026, 11:45 PM", city: "Dubai", now: 18, text: "Clear", hum: 51, uv: 5, days: [["Sat", 23, 17, "Clear"], ["Sun", 24, 17, "Clear"], ["Mon", 24, 17, "Clear"], ["Tue", 24, 17, "Clear"], ["Wed", 25, 17, "Clear"], ["Thu", 25, 19, "Cloudy"], ["Fri", 22, 16, "Showers"]] }
 };
@@ -897,7 +911,7 @@ const rollIO = "IntersectionObserver" in window ? new IntersectionObserver(es =>
 function rollTo(el, text) {
   text = String(text);
   if (reduce) { el.textContent = text; return; }
-  el.setAttribute("aria-label", text); el._target = text; el.classList.add("rolled");
+  el.setAttribute("role", "img"); el.setAttribute("aria-label", text); el._target = text; el.classList.add("rolled");
   const shape = text.replace(/[0-9]/g, "0");
   if (el._shape !== shape) {
     el._shape = shape;
@@ -958,7 +972,7 @@ const flag = c => `<svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[c] || `<re
 $("city").innerHTML = CITIES.map(([n]) => `<option value="${esc(n)}"${n === city[0] ? " selected" : ""}>${esc(n)}</option>`).join("");
 $("city").addEventListener("change", () => { city = CITIES.find(x => x[0] === $("city").value) || CITIES[0]; try { localStorage.setItem("uaedaily.city", city[0]); } catch (e) {} calcPrayers(); lastMin = -1; tick(); animateSun(); loadWeather(); renderTicker(); renderPost(); });
 
-function setSky(cur) { const night = cur < F || cur >= I; $("bgNight").style.opacity = night ? 1 : 0; $("bgDay").style.opacity = night ? 0 : 1; }
+function setSky(cur) { const night = cur < F || cur >= I; skyLoad($(night ? "bgNight" : "bgDay")); $("bgNight").style.opacity = night ? 1 : 0; $("bgDay").style.opacity = night ? 0 : 1; }
 
 const ICON = {
   sGold: '<path d="M3 18h18l-3-6H6z"/><path d="M7 12l2-5h6l2 5"/>',
@@ -1056,7 +1070,7 @@ const fx = () => {
 ["amt", "from", "to"].forEach(i => $(i).addEventListener("input", fx));
 $("swap").addEventListener("click", () => { const f = $("from").value; $("from").value = $("to").value; $("to").value = f; fx(); });
 const fxFresh = at => { const n = new Date(), a = (n - Date.parse(at)) / 36e5, d = n.getUTCDay(); return a < (d === 0 || d === 6 || (d === 1 && n.getUTCHours() < 12) ? 66 : 14); };
-function useFx(f) { FX = { asOf: f.asOf + " (Dubai time)", perAED: { ...f.perAED }, live: true }; INRCHG = f.prev && Date.now() - Date.parse(f.at) < 864e5 ? f.perAED.INR - f.prev[1] : null; renderFx(); renderTicker(); renderPost(); }
+function useFx(f) { FX = { asOf: f.asOf + " (Dubai time)", perAED: { ...f.perAED }, live: true, at: f.at, checked: f.checked }; INRCHG = f.prev && Date.now() - Date.parse(f.at) < 864e5 ? f.perAED.INR - f.prev[1] : null; renderFx(); renderTicker(); renderPost(); freshUpd(); }
 async function loadFx(again) {
   let f = D.fx;
   if (again) try { const m = (await (await fetch("/", { cache: "no-store", signal: timeout(7000) })).text()).match(/^  fx: (\{.*\}),$/m); if (m) f = JSON.parse(m[1]); } catch (e) { /* keep the loaded rates */ }
@@ -1067,8 +1081,8 @@ async function loadFx(again) {
     if (j.result !== "success" || !j.rates || !j.rates.INR) return;
     const pick = {}; Object.keys(CUR).forEach(c => { if (c !== "AED" && typeof j.rates[c] === "number") pick[c] = j.rates[c]; });
     const when = new Date(j.time_last_update_unix * 1000).toLocaleString("en-GB", { timeZone: "Asia/Dubai", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
-    FX = { asOf: "Daily reference rates, updated " + when + " (Dubai time)", perAED: pick, live: true, daily: true }; INRCHG = null;
-    renderFx(); renderTicker(); renderPost();
+    FX = { asOf: "Daily reference rates, updated " + when + " (Dubai time)", perAED: pick, live: true, daily: true, at: new Date(j.time_last_update_unix * 1000).toISOString(), checked: new Date().toISOString() }; INRCHG = null;
+    renderFx(); renderTicker(); renderPost(); freshUpd();
   } catch (e) { /* keep saved rates */ }
 }
 // ---- Hijri date, greeting, event countdown, rupee change since yesterday
@@ -1114,11 +1128,29 @@ function evtUpd() {
   el.hidden = true;
 }
 // ---- Fresh badge, gold trend line, sunrise/sunset, holidays, share image
-var PAGE0 = Date.now();
+// "26 Dec 2026, 6:10 PM" (Dubai time) to a timestamp; without a time it means the start of that day
+function whenOf(t) {
+  const m = /(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})(?:, (\d{1,2}):(\d{2}) ([AP])M)?/.exec(t); if (!m) return NaN;
+  return Date.UTC(+m[3], "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[2]) / 3, +m[1], m[4] ? +m[4] % 12 + (m[6] === "P" ? 12 : 0) : 0, +(m[5] || 0)) - 4 * 36e5;
+}
+// The badge shows when the currency source was last checked, never when the page was opened
 function freshUpd() {
-  let t = PAGE0; try { t = lastLoad; } catch (e) {}
-  const m = Math.max(0, Math.round((Date.now() - t) / 6e4)), el = $("fresh");
-  if (el) el.querySelector("b").textContent = m < 1 ? "Updated just now" : "Updated " + m + " min ago";
+  const el = $("fresh"), at = Date.parse(FX.checked || D.fx.checked || D.fx.at), p = o => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dubai", ...o }).format(at).replace(/\s/g, " ");
+  if (el) {
+    const day = o => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai" }).format(o), time = p({ hour: "numeric", minute: "2-digit" });
+    const txt = "Rates checked " + (day(at) === day(Date.now()) ? "" : p({ day: "numeric" }) + " " + p({ month: "short" }) + ", ") + time, b = el.querySelector("b");
+    if (el._txt !== txt) { el._txt = txt; b.textContent = txt; }
+    el.classList.toggle("old", Date.now() - at > 6 * 36e5);
+  }
+  oldUpd();
+}
+// Warn when a figure is older than it should be. The date beside it shows the last successful update.
+function oldUpd() {
+  const t = Date.now(), n = dubai(), gd = Math.floor((Date.parse(n.ymd + "T00:00:00+04:00") - whenOf(D.gold.asOf.split(",")[0])) / 864e5);
+  $("goldOld").hidden = !(gd >= 2 || (gd === 1 && n.h >= 14));
+  $("fxOld").hidden = FX.daily ? t - Date.parse(FX.at) < 60 * 36e5 : fxFresh(FX.at || D.fx.at);
+  $("fuelOld").hidden = D.fuel.month === new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", month: "long", year: "numeric" }).format(t);
+  $("wxOld").hidden = !!WX.live || !(t - whenOf(D.weather.asOf) > 12 * 36e5);
 }
 function goldSpark() {
   const g = document.querySelector(".st-g"), vs = D.gold.trend.map(x => x[1]);
@@ -1287,7 +1319,7 @@ function renderTicker() {
 renderTicker();
 
 // ---- Gold
-$("goldAsOf").textContent = "Rates as of " + D.gold.asOf;
+$("goldAsOf").textContent = "Rates as of " + D.gold.asOf + (/M$/.test(D.gold.asOf) ? " (Dubai time)" : "");
 $("gpPrice").textContent = aed(g24);
 let kSel = 1;
 $("krows").innerHTML = D.gold.k.map(([k, v], i) => `<label class="k" for="k${i}"><input type="radio" name="karat" id="k${i}" value="${i}"${i === kSel ? " checked" : ""}><span>${esc(k)}</span><strong data-roll="${esc(num(v))}"></strong><small>10 g: ${esc(num(v * 10))}</small></label>`).join("");
@@ -1424,14 +1456,14 @@ async function loadWeather(again) {
     if (c !== city) return;
     if (!j.daily || !j.current) throw new Error("no forecast");
     const days = j.daily.time.map((t, i) => [new Date(t + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short" }), Math.round(j.daily.temperature_2m_max[i]), Math.round(j.daily.temperature_2m_min[i]), WCODE(j.daily.weather_code[i])]);
-    WX = { city: c[0], asOf: "Live forecast", now: Math.round(j.current.temperature_2m), text: WCODE(j.current.weather_code), hum: Math.round(j.current.relative_humidity_2m), uv: Math.round((j.daily.uv_index_max || [])[0]), days, live: true };
+    WX = { city: c[0], asOf: "Live forecast, " + new Date().toLocaleTimeString("en-US", { timeZone: "Asia/Dubai", hour: "numeric", minute: "2-digit" }).replace(/\s/g, " "), now: Math.round(j.current.temperature_2m), text: WCODE(j.current.weather_code), hum: Math.round(j.current.relative_humidity_2m), uv: Math.round((j.daily.uv_index_max || [])[0]), days, live: true };
   } catch (e) {
     if (c !== city) return;
     if (again !== true) setTimeout(() => { if (c === city) loadWeather(true); }, 4000); // one more try
     if (WX.live && WX.city === c[0]) return; // keep the live forecast already on screen
     WX = { ...D.weather, asOf: c[0] === "Dubai" ? D.weather.asOf : D.weather.asOf + " (live " + c[0] + " forecast unavailable right now)", live: false };
   }
-  renderWeather(); renderPost();
+  renderWeather(); renderPost(); oldUpd();
 }
 renderWeather();
 
@@ -1472,6 +1504,12 @@ $("rCopy").addEventListener("click", async () => { if (!rText) { $("rMsg").textC
 $("remind").addEventListener("submit", e => e.preventDefault());
 rUpd();
 
+// ---- Clear everything this site saved in the browser
+$("clr").addEventListener("click", async () => {
+  try { Object.keys(localStorage).filter(k => k.startsWith("uaedaily.")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { for (const k of await caches.keys()) if (k.startsWith("uaedaily")) await caches.delete(k); } catch (e) {}
+  $("clr").textContent = "Cleared"; setTimeout(() => location.assign("/"), 1200);
+});
 // ---- Dubai right now: parking, Salik and metro, worked out from the clock
 // Usual rules (checked 26 Dec 2026). Update here if RTA, Parkin or Salik change them:
 //   Parking: paid 8 AM to 10 PM, free on Sundays and public holidays. Salik incl. VAT: 6.30 at 6-10 AM and 4-8 PM Mon-Sat, 4.20 otherwise, free 1-6 AM.
