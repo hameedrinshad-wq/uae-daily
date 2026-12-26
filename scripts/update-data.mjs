@@ -1,5 +1,5 @@
 // UAE Daily: refreshes the saved figures in index.html (the `const D = {...};` block).
-// Runs on GitHub Actions 3 times a day. Any figure that can't be fetched or looks wrong keeps its old value.
+// Runs on GitHub Actions about every hour. Any figure that can't be fetched or looks wrong keeps its old value.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const FILE = "index.html";
@@ -69,9 +69,9 @@ try {
   else { D.india = { day: `${+m[3]}-${String(mi + 1).padStart(2, "0")}-${String(+m[1]).padStart(2, "0")}`, k: [a, Math.round(b)] }; report.push(`india gold: 24K ${old ? old.k[0] : "-"} -> ${a}`); }
 } catch (e) { report.push("india gold: " + e.message); }
 
-// ---- 1c. Silver, world spot price in dirhams per gram (metalcharts.org; free plan allows 200 calls a month, so at most one every 4 hours)
+// ---- 1c. Silver, world spot price in dirhams per gram (metalcharts.org; free plan allows 200 calls a month, so at most one every 5 hours)
 if (!process.env.METALCHARTS_KEY) report.push("silver: METALCHARTS_KEY secret not set, kept");
-else if (D.silver && now - Date.parse(D.silver.checked) < 4 * 36e5 - 6e5) report.push("silver: checked recently, kept");
+else if (D.silver && now - Date.parse(D.silver.checked) < 5 * 36e5 - 6e5) report.push("silver: checked recently, kept");
 else try {
   const r = await fetch("https://api.metalcharts.org/v1/prices", { headers: { ...UA, authorization: "Bearer " + process.env.METALCHARTS_KEY.trim() }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -88,22 +88,34 @@ else try {
   }
 } catch (e) { report.push("silver: " + e.message); }
 
-// ---- 2. Currency fallback (open.er-api.com)
+// ---- 2. Currency: market rate (exchangerates.dev), or the once-a-day rate (open.er-api.com) if that is unavailable
+const stamp = t => { const p = o => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o }).format(t); return `${+p({ day: "numeric" })} ${p({ month: "short" })} ${p({ year: "numeric" })}, ${p({ hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?(am|pm)/i, (m, x) => " " + x.toUpperCase())}`; };
+// Markets close from Friday night to Sunday night (UTC), so Friday's last rate stays valid over the weekend.
+const fxFresh = at => { const n = new Date(), a = (n - Date.parse(at)) / 36e5, d = n.getUTCDay(); return a < (d === 0 || d === 6 || (d === 1 && n.getUTCHours() < 12) ? 66 : 14); };
+const FXC = ["INR", "PKR", "PHP", "BDT", "NPR", "LKR", "EGP", "USD", "EUR", "GBP"];
+function saveFx(src, rates, t, live) {
+  if (!FXC.every(c => rates[c] > 0) || !["INR", "PKR", "PHP"].every(c => near(rates[c], D.fx.perAED[c], 4))) { report.push(`fx (${src}): rates look wrong, kept`); return; }
+  const was = D.fx.perAED.INR, day = t.toISOString().slice(0, 10);
+  let prev = D.fx.prev || null;
+  if (live && D.fx.live && D.fx.at.slice(0, 10) < day) prev = [D.fx.at.slice(0, 10), was];
+  if (!live) prev = null;
+  D.fx = { asOf: "Rates as of " + stamp(t), at: t.toISOString(), live, prev, perAED: Object.fromEntries(FXC.map(c => [c, +rates[c].toFixed(5)])) };
+  report.push(`fx (${src}): INR ${was.toFixed(3)} -> ${rates.INR.toFixed(3)}, ${D.fx.asOf}`);
+}
 try {
+  if (!process.env.EXCHANGERATES_KEY) throw new Error("EXCHANGERATES_KEY secret not set");
+  const r = await fetch("https://api.exchangerates.dev/v1/rates/live/AED?symbols=" + FXC.join(","), { headers: { ...UA, "X-API-Key": process.env.EXCHANGERATES_KEY.trim() }, signal: AbortSignal.timeout(20000) });
+  const j = await r.json();
+  if (!r.ok || !j.success) throw new Error("HTTP " + r.status + " " + (j.error?.code || ""));
+  const t = new Date(j.data.as_of);
+  if (!fxFresh(t)) throw new Error("old rate " + j.data.as_of);
+  saveFx("market", j.data.rates, t, true);
+} catch (e) { report.push("fx (market): " + e.message); }
+if (!D.fx.at || !fxFresh(D.fx.at)) try {
   const j = await get("https://open.er-api.com/v6/latest/AED", "json");
-  if (j.result !== "success") throw new Error("fx result " + j.result);
-  const upd = {}; let ok = true;
-  for (const c of ["INR", "PKR", "PHP"]) { const v = j.rates[c]; if (!(v > 0) || !near(v, D.fx.perAED[c], 3)) ok = false; upd[c] = v; }
-  if (!ok) report.push(`fx: rates look wrong ${JSON.stringify(upd)}, kept`);
-  else {
-    const prev = D.fx.perAED.INR;
-    Object.assign(D.fx.perAED, upd);
-    const t = new Date(j.time_last_update_unix * 1000);
-    const p = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o }).format(t);
-    D.fx.asOf = `Rates as of ${+p({ day: "numeric" })} ${p({ month: "short" })} ${p({ year: "numeric" })}, ${p({ hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?(am|pm)/i, (m, x) => " " + x.toUpperCase())}`;
-    report.push(`fx: INR ${f2(prev)} -> ${f2(upd.INR)}`);
-  }
-} catch (e) { report.push("fx: " + e.message); }
+  if (j.result !== "success") throw new Error("result " + j.result);
+  saveFx("daily backup", j.rates, new Date(j.time_last_update_unix * 1000), false);
+} catch (e) { report.push("fx (daily backup): " + e.message); }
 
 // ---- 3. Weather fallback for Dubai (open-meteo.com)
 try {
@@ -158,8 +170,9 @@ const block = `const D = {
   // Silver, world spot price, AED per gram
   silver: { asOf: ${q(D.silver.asOf)}, time: ${q(D.silver.time)}, checked: ${q(D.silver.checked)}, g: ${D.silver.g.toFixed(4)}, trend: [${D.silver.trend.map(([n, v]) => `[${q(n)}, ${f2(v)}]`).join(", ")}] },` : ""}
   fuel: { month: ${q(D.fuel.month)}, next: ${q(D.fuel.next)}, p: [${D.fuel.p.map(([n, a, b, c]) => `[${q(n)}, ${f2(a)}, ${f2(b)}, ${q(c)}]`).join(", ")}] },
-  // Saved figures, shown only when live data can't load
-  fx: { asOf: ${q(D.fx.asOf)}, perAED: { INR: ${f2(D.fx.perAED.INR)}, PKR: ${f2(D.fx.perAED.PKR)}, PHP: ${f2(D.fx.perAED.PHP)}, USD: 1 / 3.6725 } },
+  // Currency per 1 AED, refreshed about every hour. Keep this line valid JSON: open pages re-read it.
+  fx: ${JSON.stringify(D.fx)},
+  // Saved forecast, shown only when live weather can't load
   weather: { asOf: ${q(D.weather.asOf)}, city: ${q(D.weather.city)}, now: ${D.weather.now}, text: ${q(D.weather.text)}, days: [${D.weather.days.map(([a, b, c, d]) => `[${q(a)}, ${b}, ${c}, ${q(d)}]`).join(", ")}] }
 };`;
 const out = html.slice(0, start) + block + html.slice(end);

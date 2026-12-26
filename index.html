@@ -790,8 +790,9 @@ const D = {
   // Silver, world spot price, AED per gram
   silver: { asOf: "26 Dec 2026", time: "2026-12-26T02:08:06.200Z", checked: "2026-12-26T02:08:27.276Z", g: 5.0133, trend: [["25 Dec", 5.01], ["26 Dec", 5.01]] },
   fuel: { month: "December 2026", next: "January prices are announced at the end of December", p: [["Super 98", 3.28, 4.16, "#f2d896"], ["Special 95", 3.16, 4.04, "#d4af6a"], ["E-Plus 91", 3.09, 3.97, "#b38c48"], ["Diesel", 4.24, 4.75, "#8c6f3c"]] },
-  // Saved figures, shown only when live data can't load
-  fx: { asOf: "Rates as of 26 Dec 2026, 4:02 AM", perAED: { INR: 25.31, PKR: 75.27, PHP: 17.46, USD: 1 / 3.6725 } },
+  // Currency per 1 AED, refreshed about every hour. Keep this line valid JSON: open pages re-read it.
+  fx: {"asOf":"Rates as of 26 Dec 2026, 1:59 AM","at":"2026-12-25T21:59:59.000Z","live":true,"prev":null,"perAED":{"INR":25.27856,"PKR":75.15655,"PHP":17.44412,"BDT":33.95032,"NPR":40.44164,"LKR":90.68165,"EGP":14.67392,"USD":0.27229,"EUR":0.25425,"GBP":0.21331}},
+  // Saved forecast, shown only when live weather can't load
   weather: { asOf: "Saved Dubai forecast from Sat 26 Dec 2026", city: "Dubai", now: 16, text: "Clear", days: [["Sat", 23, 16, "Clear"], ["Sun", 23, 16, "Clear"], ["Mon", 24, 16, "Clear"], ["Tue", 23, 16, "Clear"], ["Wed", 24, 16, "Cloudy"], ["Thu", 26, 15, "Cloudy"], ["Fri", 25, 18, "Showers"]] }
 };
 const CITIES = [["Dubai", 25.2048, 55.2708], ["Abu Dhabi", 24.4539, 54.3773], ["Sharjah", 25.3463, 55.4209], ["Ajman", 25.4052, 55.5136], ["Umm Al Quwain", 25.5647, 55.5552], ["Ras Al Khaimah", 25.8007, 55.9762], ["Fujairah", 25.1288, 56.3265], ["Al Ain", 24.2075, 55.7447]];
@@ -972,8 +973,8 @@ function renderFx() {
   $("fxAsOf").textContent = FX.asOf;
   $("fxCards").innerHTML = ["INR", "PKR", "PHP", "BDT", "NPR", "LKR", "EGP", "USD"].filter(c => FX.perAED[c]).map(c => `<div class="fxc">${flag(c)}<span>1 AED to ${esc(CUR[c])}</span><strong data-roll="${esc(num(FX.perAED[c], c === "USD" ? 4 : 2))}"></strong><small>AED 1,000 = ${esc((SYM[c] || c + " ") + num(FX.perAED[c] * 1000, 0))}</small></div>`).join("");
   $("fxCards").querySelectorAll("[data-roll]").forEach(e => rollTo(e, e.dataset.roll));
-  $("fxCredit").innerHTML = FX.live ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:var(--gold)">Rates By Exchange Rate API</a>' : "";
-  $("fxSrc").innerHTML = FX.live ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:var(--gold)">Rates By Exchange Rate API</a>' : "mid-market reference rates";
+  $("fxCredit").innerHTML = FX.daily ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:var(--gold)">Rates By Exchange Rate API</a>' : "";
+  $("fxSrc").innerHTML = FX.daily ? '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:var(--gold)">Rates By Exchange Rate API</a>' : "mid-market reference rates";
   rollTo($("sInr"), "₹" + num(FX.perAED.INR)); inrSub(); raCheck();
   fx();
 }
@@ -985,14 +986,19 @@ const fx = () => {
 };
 ["amt", "from", "to"].forEach(i => $(i).addEventListener("input", fx));
 $("swap").addEventListener("click", () => { const f = $("from").value; $("from").value = $("to").value; $("to").value = f; fx(); });
-async function loadFx() {
-  try {
+const fxFresh = at => { const n = new Date(), a = (n - Date.parse(at)) / 36e5, d = n.getUTCDay(); return a < (d === 0 || d === 6 || (d === 1 && n.getUTCHours() < 12) ? 66 : 14); };
+function useFx(f) { FX = { asOf: f.asOf + " (Dubai time)", perAED: { ...f.perAED }, live: true }; INRCHG = f.prev && Date.now() - Date.parse(f.at) < 864e5 ? f.perAED.INR - f.prev[1] : null; renderFx(); renderTicker(); renderPost(); }
+async function loadFx(again) {
+  let f = D.fx;
+  if (again) try { const m = (await (await fetch("/", { cache: "no-store", signal: timeout(7000) })).text()).match(/^  fx: (\{.*\}),$/m); if (m) f = JSON.parse(m[1]); } catch (e) { /* keep the loaded rates */ }
+  if (f.live && fxFresh(f.at)) { useFx(f); return; }
+  try { // backup: a once-a-day rate
     const r = await fetch("https://open.er-api.com/v6/latest/AED", { signal: timeout(7000) });
     const j = await r.json();
     if (j.result !== "success" || !j.rates || !j.rates.INR) return;
     const pick = {}; Object.keys(CUR).forEach(c => { if (c !== "AED" && typeof j.rates[c] === "number") pick[c] = j.rates[c]; });
     const when = new Date(j.time_last_update_unix * 1000).toLocaleString("en-GB", { timeZone: "Asia/Dubai", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
-    FX = { asOf: "Live reference rates, updated " + when + " (Dubai time)", perAED: pick, live: true };
+    FX = { asOf: "Daily reference rates, updated " + when + " (Dubai time)", perAED: pick, live: true, daily: true }; INRCHG = null;
     renderFx(); renderTicker(); renderPost();
   } catch (e) { /* keep saved rates */ }
 }
@@ -1003,14 +1009,6 @@ function inrSub() {
   if (INRCHG === null || Math.abs(INRCHG) < 0.005) { $("sInrS").textContent = base; return; }
   const up = INRCHG > 0;
   $("sInrS").innerHTML = `<s-chip class="${up ? "up" : "dn"}" title="${up ? "You get more rupees than yesterday" : "You get fewer rupees than yesterday"}">${up ? "▲" : "▼"} ${esc(num(Math.abs(INRCHG)))} <span class="lg">${up ? "· good time to send" : "vs yesterday"}</span><span class="sm">today</span></s-chip>`;
-}
-async function loadInrChange() {
-  try {
-    const day = new Date(Date.now() - 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Dubai" });
-    const get = async v => (await (await fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${v}/v1/currencies/aed.json`, { signal: timeout(7000) })).json());
-    const [a, b] = await Promise.all([get("latest"), get(day)]);
-    if (a && b && a.date !== b.date && a.aed && b.aed && a.aed.inr && b.aed.inr) { INRCHG = a.aed.inr - b.aed.inr; inrSub(); }
-  } catch (e) { /* no change signal */ }
 }
 function hijriTxt() {
   try { const p = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "Asia/Dubai", day: "numeric", month: "long", year: "numeric" }).formatToParts(new Date()), g = k => p.find(x => x.type === k)?.value;
@@ -1204,7 +1202,6 @@ function raInit() {
   raShow();
 }
 raInit();
-loadInrChange();
 renderFx();
 
 // ---- Ticker
@@ -1426,7 +1423,7 @@ const clockTimer = setInterval(tick, 1000);
 loadFx(); loadWeather();
 // Refresh live data every 30 minutes, and when the visitor comes back to the tab after a while
 let lastLoad = Date.now();
-const refresh = () => { lastLoad = Date.now(); loadFx(); loadWeather(); };
+const refresh = () => { lastLoad = Date.now(); loadFx(true); loadWeather(); };
 setInterval(refresh, 30 * 60 * 1000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastLoad > 30 * 60 * 1000) refresh(); });
 }

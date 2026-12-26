@@ -2,11 +2,10 @@ name: Update UAE Daily figures
 
 on:
   schedule:
-    # Dubai time (UTC+4): every 30 minutes from 5:17 to 6:47 AM, because GitHub often starts scheduled
-    # runs up to an hour late, so rates are fresh by 7 AM. Then hourly checks until 10:17 AM to catch the
-    # day's first gold rate, then 2:17 PM and 7:17 PM. Nothing is saved if nothing changed.
+    # Every hour, so the currency rate follows the market. Extra runs at 5:47 and 6:47 AM Dubai time (UTC+4),
+    # because GitHub often starts scheduled runs up to an hour late. Nothing is saved if nothing changed.
     - cron: "47 1,2 * * *"
-    - cron: "17 1,2,3,4,5,6,10,15 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +28,7 @@ jobs:
       - name: Refresh saved figures
         env:
           METALCHARTS_KEY: ${{ secrets.METALCHARTS_KEY }}
+          EXCHANGERATES_KEY: ${{ secrets.EXCHANGERATES_KEY }}
         run: node scripts/update-data.mjs
       - name: Build topic pages and sitemap
         run: node scripts/build-pages.mjs

@@ -20,14 +20,15 @@ const html = readFileSync("index.html", "utf8");
 const s = html.indexOf("const D = {"), e = html.indexOf("\n};", s) + 3;
 const D = new Function("return " + html.slice(s + "const D = ".length, e - 1))();
 
-// ---- currency rates (live from open.er-api.com, falling back to the saved ones)
+// ---- currency rates (saved market rate, or the once-a-day rate from open.er-api.com if that is too old)
+const fxFresh = at => { const n = new Date(), a = (n - Date.parse(at)) / 36e5, d = n.getUTCDay(); return a < (d === 0 || d === 6 || (d === 1 && n.getUTCHours() < 12) ? 66 : 14); };
 const CUR = {
   INR: ["Indian rupee", "₹", "India", "🇮🇳"], PKR: ["Pakistani rupee", "Rs ", "Pakistan", "🇵🇰"], PHP: ["Philippine peso", "₱", "the Philippines", "🇵🇭"],
   BDT: ["Bangladeshi taka", "Tk ", "Bangladesh", "🇧🇩"], NPR: ["Nepalese rupee", "Rs ", "Nepal", "🇳🇵"], LKR: ["Sri Lankan rupee", "Rs ", "Sri Lanka", "🇱🇰"],
   EGP: ["Egyptian pound", "E£", "Egypt", "🇪🇬"]
 };
 let FX = { ...D.fx.perAED }, fxAsOf = D.fx.asOf.replace(/^Rates as of /, "").split(",")[0];
-try {
+if (!D.fx.live || !fxFresh(D.fx.at)) try {
   const r = await fetch("https://open.er-api.com/v6/latest/AED", { signal: AbortSignal.timeout(20000) });
   const j = await r.json();
   if (j.result === "success") {
@@ -389,7 +390,7 @@ for (const [cname, lat, lng] of CITIES) {
 // The Contact page and its links appear once CONTACT_EMAIL (top of this file) is filled in.
 // The footer in index.html has its own Contact link.
 // Change INFO_DATE when the wording of these pages changes.
-const INFO_DATE = { updated: "25 Dec 2026", modified: "2026-12-25" };
+const INFO_DATE = { updated: "26 Dec 2026", modified: "2026-12-26" };
 const mail = `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>`;
 page({
   path: "/about/", ...INFO_DATE,
@@ -403,7 +404,7 @@ page({
 <tr><td>Gold</td><td>Dubai Jewellery Group retail rates, as published on alanchand.com</td></tr>
 <tr><td>Gold in India</td><td>Market rate from <a href="https://www.goldpricesindia.com" rel="noopener">GoldPricesIndia.com</a></td></tr>
 <tr><td>Silver</td><td>World spot price from <a href="https://metalcharts.org" rel="noopener">MetalCharts</a>, converted to dirhams</td></tr>
-<tr><td>Currency</td><td>Mid-market reference rates from <a href="https://www.exchangerate-api.com" rel="noopener">ExchangeRate-API</a>, with a public currency data set as a backup</td></tr>
+<tr><td>Currency</td><td>Mid-market rates from <a href="https://exchangerates.dev" rel="noopener">exchangerates.dev</a>, refreshed about every hour, with <a href="https://www.exchangerate-api.com" rel="noopener">ExchangeRate-API</a> as a backup</td></tr>
 <tr><td>Petrol</td><td>UAE Fuel Price Committee prices, as reported by Khaleej Times</td></tr>
 <tr><td>Prayer times</td><td>Calculated for each city with the UAE method</td></tr>
 <tr><td>Weather</td><td><a href="https://open-meteo.com" rel="noopener">Open-Meteo</a></td></tr></table>
@@ -449,7 +450,7 @@ page({
 <ul>
 <li><strong>GitHub Pages</strong> hosts the site and logs visitor IP addresses for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</li>
 <li><strong>Google Fonts</strong> supplies lettering on the main page.</li>
-<li><strong>ExchangeRate-API</strong>, and <strong>jsDelivr</strong> as a backup, supply currency rates on the main page.</li>
+<li><strong>ExchangeRate-API</strong> supplies currency rates on the main page when our saved rate is out of date.</li>
 <li><strong>Open-Meteo</strong> supplies the weather on the main page. It receives the coordinates of the city you pick from the list, not your actual location.</li>
 </ul>
 <h2>Links and sharing</h2>
