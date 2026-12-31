@@ -866,17 +866,17 @@ nav{background:rgba(4,18,20,.96)}
 {
 // ===== Update this block every morning (gold) and every month (petrol) =====
 const D = {
-  gold: { asOf: "31 Dec 2026, morning", k: [["24K", 431.00], ["22K", 399.25], ["21K", 382.75], ["18K", 328.00]],
+  gold: { asOf: "31 Dec 2026, afternoon", k: [["24K", 431.00], ["22K", 399.25], ["21K", 382.75], ["18K", 328.00]],
     trend: [["25 Dec", 438.25], ["26 Dec", 438.25], ["27 Dec", 438.25], ["28 Dec", 433.00], ["29 Dec", 428.75], ["30 Dec", 426.75], ["31 Dec", 431.00]] },
   // Gold in India, rupees per gram [24K, 22K]
-  india: { day: "2026-12-31", k: [12514, 11493] },
+  india: { day: "2026-12-31", k: [12480, 11493] },
   // Silver, world spot price, AED per gram
   silver: { asOf: "31 Dec 2026", time: "2026-12-31T07:25:40.913Z", checked: "2026-12-31T07:26:07.269Z", g: 4.9959, trend: [["25 Dec", 5.01], ["26 Dec", 5.01], ["27 Dec", 5.01], ["28 Dec", 4.93], ["29 Dec", 4.85], ["30 Dec", 4.79], ["31 Dec", 5.00]] },
   fuel: { month: "December 2026", next: "January prices are announced at the end of December", p: [["Super 98", 3.28, 4.16, "#f2d896"], ["Special 95", 3.16, 4.04, "#d4af6a"], ["E-Plus 91", 3.09, 3.97, "#b38c48"], ["Diesel", 4.24, 4.75, "#8c6f3c"]] },
   // Currency per 1 AED, refreshed about every hour. Keep this line valid JSON: open pages re-read it.
-  fx: {"asOf":"Rates as of 31 Dec 2026, 11:26 AM","at":"2026-12-31T07:26:02.000Z","checked":"2026-12-31T07:26:07.269Z","live":true,"prev":["2026-12-30",25.48206],"perAED":{"INR":25.51272,"PKR":75.15655,"PHP":17.53165,"BDT":34.15255,"NPR":40.89154,"LKR":91.11031,"EGP":14.55204,"USD":0.27229,"EUR":0.25708,"GBP":0.21454}},
+  fx: {"asOf":"Rates as of 31 Dec 2026, 12:59 PM","at":"2026-12-31T08:59:08.000Z","checked":"2026-12-31T08:59:12.637Z","live":true,"prev":["2026-12-30",25.48206],"perAED":{"INR":25.51272,"PKR":75.15655,"PHP":17.52101,"BDT":34.16221,"NPR":40.90311,"LKR":91.13608,"EGP":14.56207,"USD":0.27229,"EUR":0.25715,"GBP":0.21454}},
   // Saved forecast, shown only when live weather can't load
-  weather: { asOf: "Saved Dubai forecast from Thu 31 Dec 2026, 11:26 AM", city: "Dubai", now: 23, text: "Clear", hum: 58, uv: 4, days: [["Thu", 25, 20, "Clear"], ["Fri", 23, 21, "Clear"], ["Sat", 21, 20, "Clear"], ["Sun", 23, 16, "Clear"], ["Mon", 25, 17, "Clear"], ["Tue", 24, 16, "Partly cloudy"], ["Wed", 24, 18, "Cloudy"]] }
+  weather: { asOf: "Saved Dubai forecast from Thu 31 Dec 2026, 12:59 PM", city: "Dubai", now: 25, text: "Clear", hum: 48, uv: 4, days: [["Thu", 25, 20, "Clear"], ["Fri", 23, 21, "Clear"], ["Sat", 21, 20, "Clear"], ["Sun", 23, 16, "Clear"], ["Mon", 25, 17, "Clear"], ["Tue", 24, 16, "Partly cloudy"], ["Wed", 24, 18, "Cloudy"]] }
 };
 const CITIES = [["Dubai", 25.2048, 55.2708], ["Abu Dhabi", 24.4539, 54.3773], ["Sharjah", 25.3463, 55.4209], ["Ajman", 25.4052, 55.5136], ["Umm Al Quwain", 25.5647, 55.5552], ["Ras Al Khaimah", 25.8007, 55.9762], ["Fujairah", 25.1288, 56.3265], ["Al Ain", 24.2075, 55.7447]];
 const TIPS = [
